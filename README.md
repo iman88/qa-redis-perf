@@ -456,15 +456,14 @@ which credits the author:
 ## 🔄 Maintenance & planned updates
 
 > Versions in this repo are pinned or locked, so nothing changes by itself, but pinned versions age. The table
-> says when each component needs a look. Checked on 2026-11-12. To run the maintenance, ask Claude to "run maintenance"
+> says when each component needs a look. Checked on 2026-11-13. To run the maintenance, ask Claude to "run maintenance"
 > (the `maintain` skill).
 
 | Component | Current version | End of life / event | Action needed | Urgency |
 |---|---|---|---|---|
-| Unpinned images | redis_exporter, prometheus, grafana, memtier_benchmark all on `:latest` | Can change between two runs | Pin each to a version (and digest) in `docker/docker-compose.yml` and `benchmark/runner.py`, so two runs differ only in what you changed | Now |
+| Monitoring images | redis_exporter v1.97.0, prometheus v3.16.0, grafana 13.3.1, each pinned by digest in `docker/docker-compose.yml` | — | Move up together, check the Grafana provisioning still loads | Next quarterly update |
+| memtier_benchmark | 2.6.1, pinned by digest in `benchmark/runner.py` | — | Before/after on 2026-11-13 vs the old `:latest`: TC-09 +25% req/s (p99 3.84 → 2.99 ms), TC-10 +26% (p99 4.26 → 3.02 ms). Always compare a new version with `--save-as` + `/compare` | Next quarterly update |
 | Redis server | `redis:7.2-alpine` | 7.2 supported until Dec 2029 (latest 7.2.17) | Pin the digest. Redis 8.x is current (8.10): benchmark it as a new, labelled baseline (`--save-as`), never as a silent swap | Plan |
-| Python | 3.11+ (local 3.12.0) | 3.11 until Oct 2027, 3.12 until Oct 2028 | Require 3.12+ in README and CLAUDE.md | Before Oct 2027 |
-| redis-py | 5.0.8 | — | 8.1.0 is out (major) | Within 3 months |
-| Locust | 2.31.5 | — | 2.47.0 is out | Next quarterly update |
-| pandas | 2.2.3 | — | 3.1.1 is out (major): check `analysis/` charts and comparisons after | Plan |
-| matplotlib / rich / python-dotenv | 3.9.4 / 13.9.4 / 1.0.1 | — | 3.11.2 / 15.0.0 (major) / 1.2.4 are out | Next quarterly update |
+| Python | 3.11+ (local 3.15.2) | 3.11 until Oct 2027, 3.12 until Oct 2028 | Require 3.12+ in README and CLAUDE.md | Before Oct 2027 |
+| Python packages | redis-py 8.1.0, Locust 2.47.0, pandas 3.1.1, matplotlib 3.11.2, rich 15.0.0, python-dotenv 1.2.4 | — | Bumped on 2026-11-13 so they install on Python 3.15 (the old pins had no 3.15 wheels); TC-01 to TC-29 default set and the report run on them | Next quarterly update |
+| Known flaky checks | TC-17 (p99 CV < 15%) and TC-21 (heavy SET uses more `cpu_sys` than light GET) | — | On a laptop, TC-17 failed in 2 of 3 runs (CV 15.8-29.1%) and TC-21 in all 3 (GET 0.013-0.019 vs SET-10K 0.004-0.005 per 1k). Neither uses memtier. Review the TC-21 assumption under Docker on Windows, and give TC-17 a quiet machine or a looser limit | Plan |
