@@ -1,0 +1,24 @@
+---
+name: maintain
+description: Run the periodic maintenance of this repo - check every row of the README "Maintenance & planned updates" table against current releases, apply the updates that are due one at a time with a clean run, and refresh the table. Use when asked for maintenance, upgrades, or "is anything outdated".
+---
+
+# Maintain the repo
+
+The README section "🔄 Maintenance & planned updates" is the checklist. Work through it row by row.
+
+1. **Check what is current** (do not rely on memory):
+   - Python packages: `pip index versions <package>` for each line of `requirements.txt` (pins stay exact `==`).
+   - Docker images: the Docker Hub tags of redis, redis_exporter, prometheus, grafana and memtier_benchmark;
+     after `docker pull`, take the digest from `docker image inspect`.
+   - Python and Redis support dates: https://endoflife.date/api/python.json and .../redis.json.
+2. **Apply one update at a time**, each as its own change:
+   - change the pin, `pip install -r requirements.txt`, then `docker compose -f docker/docker-compose.yml up -d`
+     and `python run_all.py`. TC-21 cpu_overhead can fail under host load; rerun that TC alone to confirm.
+3. **Benchmarks must stay comparable.** Before changing anything that affects the numbers (Redis version,
+   memtier, client library), save a baseline (`python run_all.py --save-as before-<change>`), then
+   `--save-as after-<change>` and `/compare` them. Never mix results from different versions in one report.
+4. **Update the table**: new current versions, end-of-life dates, urgency (✅ when nothing is due) and the
+   "Checked on" date. Tell the user what changed and what is still due.
+
+Never upgrade as a side effect of other work, and never commit or push without the user's approval.

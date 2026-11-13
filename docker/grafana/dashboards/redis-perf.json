@@ -1,0 +1,230 @@
+{
+  "title": "Redis Performance Test Suite",
+  "uid": "redis-perf-suite",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "tags": ["redis", "performance"],
+  "panels": [
+
+    { "type": "row", "title": "Overview", "gridPos": {"x":0,"y":0,"w":24,"h":1}, "collapsed": false, "id": 1 },
+
+    {
+      "id": 2, "type": "stat", "title": "Redis Status",
+      "gridPos": {"x":0,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_up","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {"defaults": {"mappings": [
+        {"type":"value","options":{"0":{"text":"DOWN","color":"red","index":0},"1":{"text":"UP","color":"green","index":1}}}
+      ]}}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Uptime",
+      "gridPos": {"x":3,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_uptime_in_seconds","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"none","graphMode":"none"},
+      "fieldConfig": {"defaults": {"unit":"s"}}
+    },
+    {
+      "id": 4, "type": "stat", "title": "Connected Clients",
+      "gridPos": {"x":6,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_connected_clients","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"area"},
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [
+        {"color":"green","value":null},{"color":"orange","value":200},{"color":"red","value":500}
+      ]}}}
+    },
+    {
+      "id": 5, "type": "stat", "title": "Memory Used",
+      "gridPos": {"x":9,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_memory_used_bytes","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"area"},
+      "fieldConfig": {"defaults": {"unit":"bytes","thresholds":{"steps":[
+        {"color":"green","value":null},{"color":"orange","value":536870912},{"color":"red","value":1073741824}
+      ]}}}
+    },
+    {
+      "id": 6, "type": "stat", "title": "Evicted Keys",
+      "gridPos": {"x":12,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_evicted_keys_total","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {"defaults": {"thresholds":{"steps":[
+        {"color":"green","value":null},{"color":"orange","value":1},{"color":"red","value":1000}
+      ]}}}
+    },
+    {
+      "id": 7, "type": "stat", "title": "Slowlog Entries",
+      "gridPos": {"x":15,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_slowlog_length","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {"defaults": {"thresholds":{"steps":[
+        {"color":"green","value":null},{"color":"orange","value":1},{"color":"red","value":10}
+      ]}}}
+    },
+    {
+      "id": 8, "type": "stat", "title": "Keyspace Hits %",
+      "gridPos": {"x":18,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"100 * rate(redis_keyspace_hits_total[1m]) / (rate(redis_keyspace_hits_total[1m]) + rate(redis_keyspace_misses_total[1m]) + 0.001)","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {"defaults": {"unit":"percent","thresholds":{"steps":[
+        {"color":"red","value":null},{"color":"orange","value":70},{"color":"green","value":90}
+      ]}}}
+    },
+    {
+      "id": 9, "type": "stat", "title": "Blocked Clients",
+      "gridPos": {"x":21,"y":1,"w":3,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_blocked_clients","legendFormat":""}],
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {"defaults": {"thresholds":{"steps":[
+        {"color":"green","value":null},{"color":"orange","value":1},{"color":"red","value":10}
+      ]}}}
+    },
+
+    { "type": "row", "title": "Throughput", "gridPos": {"x":0,"y":5,"w":24,"h":1}, "collapsed": false, "id": 10 },
+
+    {
+      "id": 11, "type": "timeseries", "title": "Commands / sec",
+      "gridPos": {"x":0,"y":6,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"rate(redis_commands_processed_total[10s])","legendFormat":"cmd/s"}],
+      "fieldConfig": {"defaults": {"unit":"ops","custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"single"}}
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "Reads / Writes Processed",
+      "gridPos": {"x":12,"y":6,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"expr":"rate(redis_total_reads_processed[10s])","legendFormat":"reads/s"},
+        {"expr":"rate(redis_total_writes_processed[10s])","legendFormat":"writes/s"}
+      ],
+      "fieldConfig": {"defaults": {"unit":"ops","custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"multi"}}
+    },
+
+    { "type": "row", "title": "Latency", "gridPos": {"x":0,"y":14,"w":24,"h":1}, "collapsed": false, "id": 13 },
+
+    {
+      "id": 14, "type": "timeseries", "title": "Command Latency — p50 / p95 / p99 (usec)",
+      "gridPos": {"x":0,"y":15,"w":24,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"expr":"histogram_quantile(0.50, rate(redis_commands_latencies_usec_bucket[10s]))","legendFormat":"p50"},
+        {"expr":"histogram_quantile(0.95, rate(redis_commands_latencies_usec_bucket[10s]))","legendFormat":"p95"},
+        {"expr":"histogram_quantile(0.99, rate(redis_commands_latencies_usec_bucket[10s]))","legendFormat":"p99"}
+      ],
+      "fieldConfig": {"defaults": {"unit":"µs","custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"multi"}}
+    },
+
+    { "type": "row", "title": "Memory", "gridPos": {"x":0,"y":23,"w":24,"h":1}, "collapsed": false, "id": 15 },
+
+    {
+      "id": 16, "type": "timeseries", "title": "Memory Used",
+      "gridPos": {"x":0,"y":24,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"expr":"redis_memory_used_bytes","legendFormat":"used"},
+        {"expr":"redis_memory_used_rss_bytes","legendFormat":"rss"},
+        {"expr":"redis_config_maxmemory","legendFormat":"maxmemory"}
+      ],
+      "fieldConfig": {"defaults": {"unit":"bytes","custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"multi"}}
+    },
+    {
+      "id": 17, "type": "timeseries", "title": "Memory Fragmentation Ratio",
+      "gridPos": {"x":12,"y":24,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_mem_fragmentation_ratio","legendFormat":"fragmentation ratio"}],
+      "fieldConfig": {"defaults": {"unit":"short","custom":{"lineWidth":2},
+        "thresholds":{"steps":[{"color":"green","value":null},{"color":"orange","value":1.5},{"color":"red","value":2.0}]},
+        "color":{"mode":"thresholds"}}},
+      "options": {"tooltip":{"mode":"single"}}
+    },
+
+    { "type": "row", "title": "Keyspace & Eviction", "gridPos": {"x":0,"y":32,"w":24,"h":1}, "collapsed": false, "id": 18 },
+
+    {
+      "id": 19, "type": "timeseries", "title": "Keyspace Hits vs Misses / sec",
+      "gridPos": {"x":0,"y":33,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"expr":"rate(redis_keyspace_hits_total[10s])","legendFormat":"hits/s"},
+        {"expr":"rate(redis_keyspace_misses_total[10s])","legendFormat":"misses/s"}
+      ],
+      "fieldConfig": {"defaults": {"unit":"ops","custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"multi"}}
+    },
+    {
+      "id": 20, "type": "timeseries", "title": "Evicted Keys / sec",
+      "gridPos": {"x":12,"y":33,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"rate(redis_evicted_keys_total[10s])","legendFormat":"evicted/s"}],
+      "fieldConfig": {"defaults": {"unit":"ops","custom":{"lineWidth":2,"fillOpacity":20},
+        "color":{"fixedColor":"red","mode":"fixed"}}},
+      "options": {"tooltip":{"mode":"single"}}
+    },
+
+    { "type": "row", "title": "Connections & Persistence", "gridPos": {"x":0,"y":41,"w":24,"h":1}, "collapsed": false, "id": 21 },
+
+    {
+      "id": 22, "type": "timeseries", "title": "Connected Clients",
+      "gridPos": {"x":0,"y":42,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"expr":"redis_connected_clients","legendFormat":"connected"},
+        {"expr":"redis_blocked_clients","legendFormat":"blocked"}
+      ],
+      "fieldConfig": {"defaults": {"unit":"short","custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"multi"}}
+    },
+    {
+      "id": 23, "type": "timeseries", "title": "RDB Save Activity",
+      "gridPos": {"x":12,"y":42,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"expr":"redis_rdb_bgsave_in_progress","legendFormat":"BGSAVE in progress"},
+        {"expr":"redis_rdb_last_bgsave_duration_sec","legendFormat":"last BGSAVE duration (s)"},
+        {"expr":"redis_rdb_changes_since_last_save","legendFormat":"changes since last save"}
+      ],
+      "fieldConfig": {"defaults": {"custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"multi"}}
+    },
+
+    { "type": "row", "title": "Slowlog", "gridPos": {"x":0,"y":50,"w":24,"h":1}, "collapsed": false, "id": 24 },
+
+    {
+      "id": 25, "type": "timeseries", "title": "Slowlog Length",
+      "gridPos": {"x":0,"y":51,"w":12,"h":6},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"expr":"redis_slowlog_length","legendFormat":"slowlog entries"}],
+      "fieldConfig": {"defaults": {"custom":{"lineWidth":2,"fillOpacity":20},
+        "color":{"fixedColor":"orange","mode":"fixed"},"thresholds":{"steps":[
+          {"color":"green","value":null},{"color":"orange","value":1},{"color":"red","value":10}
+        ]}}},
+      "options": {"tooltip":{"mode":"single"}}
+    },
+    {
+      "id": 26, "type": "timeseries", "title": "Total Error Replies / sec",
+      "gridPos": {"x":12,"y":51,"w":12,"h":6},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"expr":"rate(redis_total_error_replies[10s])","legendFormat":"errors/s"},
+        {"expr":"rate(redis_rejected_connections_total[10s])","legendFormat":"rejected conns/s"}
+      ],
+      "fieldConfig": {"defaults": {"unit":"ops","custom":{"lineWidth":2},"color":{"mode":"palette-classic"}}},
+      "options": {"tooltip":{"mode":"multi"}}
+    }
+
+  ]
+}
