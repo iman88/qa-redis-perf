@@ -11,7 +11,7 @@ REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 REDIS_CONTAINER = os.getenv("REDIS_CONTAINER", "redis-perf")
-MEMTIER_IMAGE = "redislabs/memtier_benchmark:latest"
+MEMTIER_IMAGE = "redislabs/memtier_benchmark:2.6.1@sha256:41849040f6ea0b335c31ae532b1488ce47ea6e8c48a086d661f3d6953d3b599d"
 
 
 @dataclass
