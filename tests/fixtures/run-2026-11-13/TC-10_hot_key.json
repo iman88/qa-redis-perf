@@ -1,0 +1,13 @@
+{
+  "ops_per_sec": 132680.83,
+  "hits_per_sec": 106143.31,
+  "misses_per_sec": 0.0,
+  "avg_ms": 15.72071,
+  "p50_ms": 1.439,
+  "p99_ms": 3.023,
+  "gets_ops_per_sec": 106143.31,
+  "gets_avg_ms": 15.68292,
+  "gets_p50_ms": 1.439,
+  "gets_p99_ms": 3.023,
+  "raw_tail": " 132566) ops/sec, 9.01MB/sec (avg: 8.60MB/sec),  1.44 (avg: 125.80) msec latency\n[RUN #1 83%,  50 secs]  4 threads 50 conns:     6637328 ops,  140761 (avg:  132730) ops/sec, 9.13MB/sec (avg: 8.61MB/sec),  1.42 (avg: 123.16) msec latency\n[RUN #1 85%,  51 secs]  4 threads 50 conns:     6760198 ops,  122848 (avg:  132536) ops/sec, 7.97MB/sec (avg: 8.59MB/sec),  1.63 (avg: 120.95) msec latency\n[RUN #1 87%,  52 secs]  4 threads 50 conns:     6894371 ops,  134152 (avg:  132567) ops/sec, 8.70MB/sec (avg: 8.60MB/sec),  1.49 (avg: 118.63) msec latency\n[RUN #1 88%,  53 secs]  4 threads 50 conns:     7013710 ops,  119321 (avg:  132317) ops/sec, 7.74MB/sec (avg: 8.58MB/sec),  1.68 (avg: 116.64) msec latency\n[RUN #1 90%,  54 secs]  4 threads 50 conns:     7141233 ops,  127502 (avg:  132228) ops/sec, 8.27MB/sec (avg: 8.58MB/sec),  1.57 (avg: 114.58) msec latency\n[RUN #1 92%,  55 secs]  4 threads 50 conns:     7271979 ops,  130720 (avg:  132201) ops/sec, 8.48MB/sec (avg: 8.57MB/sec),  1.53 (avg: 112.55) msec latency\n[RUN #1 93%,  56 secs]  4 threads 50 conns:     7407419 ops,  135393 (avg:  132258) ops/sec, 8.78MB/sec (avg: 8.58MB/sec),  1.48 (avg: 110.52) msec latency\n[RUN #1 95%,  57 secs]  4 threads 50 conns:     7536941 ops,  129504 (avg:  132209) ops/sec, 8.40MB/sec (avg: 8.57MB/sec),  1.54 (avg: 108.64) msec latency\n[RUN #1 97%,  58 secs]  4 threads 50 conns:     7673085 ops,  136121 (avg:  132277) ops/sec, 8.83MB/sec (avg: 8.58MB/sec),  1.47 (avg: 106.74) msec latency\n[RUN #1 98%,  59 secs]  4 threads 50 conns:     7814939 ops,  141832 (avg:  132439) ops/sec, 9.20MB/sec (avg: 8.59MB/sec),  1.41 (avg: 104.83) msec latency\n[RUN #1 100%,  60 secs]  0 threads 50 conns:     7960919 ops,  141832 (avg:  132680) ops/sec, 9.20MB/sec (avg: 8.60MB/sec),  1.41 (avg: 102.93) msec latency\n\n\nCPU Utilization Summary\n  Total CPU time:   82.708s  (user 24.302s, sys 58.406s)\n  Wall time:        60.002s\n  Cores used:       1.378   (avg 34.5% across 4 worker threads)\n  Peak utilization: 165.1%\n"
+}

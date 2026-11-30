@@ -1,0 +1,53 @@
+{
+  "1": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.71,
+      "rps": 141643.06,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.19,
+      "min_ms": 0.064,
+      "p50_ms": 0.183,
+      "p95_ms": 0.287,
+      "p99_ms": 0.479,
+      "p999_ms": 1.167
+    }
+  ],
+  "8": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.1,
+      "rps": 1000000.0,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.314,
+      "min_ms": 0.088,
+      "p50_ms": 0.303,
+      "p95_ms": 0.503,
+      "p99_ms": 0.655,
+      "p999_ms": 1.023
+    }
+  ],
+  "16": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.07,
+      "rps": 1369863.0,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.494,
+      "min_ms": 0.144,
+      "p50_ms": 0.487,
+      "p95_ms": 0.703,
+      "p99_ms": 0.831,
+      "p999_ms": 1.063
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "ops_per_sec": 134204.24,
+  "hits_per_sec": 8646.44,
+  "misses_per_sec": 98715.64,
+  "avg_ms": 25.25926,
+  "p50_ms": 1.415,
+  "p99_ms": 2.991,
+  "gets_ops_per_sec": 107362.08,
+  "gets_avg_ms": 25.87618,
+  "gets_p50_ms": 1.415,
+  "gets_p99_ms": 2.991,
+  "raw_tail": "\n[RUN #1 83%,  50 secs]  4 threads 50 conns:     6704224 ops,  116756 (avg:  134069) ops/sec, 5.30MB/sec (avg: 6.12MB/sec),  1.71 (avg: 205.21) msec latency\n[RUN #1 85%,  51 secs]  4 threads 50 conns:     6830996 ops,  126742 (avg:  133925) ops/sec, 5.78MB/sec (avg: 6.11MB/sec),  1.57 (avg: 201.43) msec latency\n[RUN #1 87%,  52 secs]  4 threads 50 conns:     6970652 ops,  139628 (avg:  134035) ops/sec, 6.42MB/sec (avg: 6.12MB/sec),  1.43 (avg: 197.43) msec latency\n[RUN #1 88%,  53 secs]  4 threads 50 conns:     7104166 ops,  133481 (avg:  134024) ops/sec, 6.11MB/sec (avg: 6.12MB/sec),  1.50 (avg: 193.74) msec latency\n[RUN #1 90%,  54 secs]  4 threads 50 conns:     7239013 ops,  134825 (avg:  134039) ops/sec, 6.13MB/sec (avg: 6.12MB/sec),  1.48 (avg: 190.16) msec latency\n[RUN #1 92%,  55 secs]  4 threads 50 conns:     7359750 ops,  120720 (avg:  133797) ops/sec, 5.57MB/sec (avg: 6.11MB/sec),  1.66 (avg: 187.07) msec latency\n[RUN #1 93%,  56 secs]  4 threads 50 conns:     7489612 ops,  129835 (avg:  133726) ops/sec, 5.88MB/sec (avg: 6.11MB/sec),  1.54 (avg: 183.85) msec latency\n[RUN #1 95%,  57 secs]  4 threads 50 conns:     7623928 ops,  134297 (avg:  133736) ops/sec, 6.20MB/sec (avg: 6.11MB/sec),  1.49 (avg: 180.64) msec latency\n[RUN #1 97%,  58 secs]  4 threads 50 conns:     7766541 ops,  142567 (avg:  133889) ops/sec, 6.48MB/sec (avg: 6.11MB/sec),  1.40 (avg: 177.35) msec latency\n[RUN #1 98%,  59 secs]  4 threads 50 conns:     7904762 ops,  138201 (avg:  133962) ops/sec, 6.27MB/sec (avg: 6.12MB/sec),  1.45 (avg: 174.27) msec latency\n[RUN #1 100%,  60 secs]  0 threads 50 conns:     8052342 ops,  138201 (avg:  134204) ops/sec, 6.27MB/sec (avg: 6.13MB/sec),  1.45 (avg: 171.10) msec latency\n\nwarning: GET miss rate 91.95% above target 1.00% (5923003 misses / 6441795 ops)\n\nCPU Utilization Summary\n  Total CPU time:   83.869s  (user 24.240s, sys 59.629s)\n  Wall time:        60.002s\n  Cores used:       1.398   (avg 34.9% across 4 worker threads)\n  Peak utilization: 164.0%\n"
+}

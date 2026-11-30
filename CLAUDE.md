@@ -1,33 +1,23 @@
 # Redis Performance Test Suite — Claude Instructions
 
-> **Claude skills** — slash commands defined in `.claude/commands/`. Type them in Claude Code:
->
-> | Skill | What it does |
-> |-------|-------------|
-> | `/run-tc` | Run TCs, list all available, generate report, get add-a-new-TC guide |
-> | `/compare` | Compare two archived result sets and detect regressions |
->
-> The `.md` files in `.claude/commands/` are the authoritative reference for each skill.
+> **Claude skills** — `/run-tc` (`.claude/commands/run-tc.md`): run TCs, list them, rebuild the report, guide to
+> adding a TC. `maintain` (`.claude/skills/maintain/`): periodic dependency and image updates.
 
 ## Stack
-Python 3.11+ · redis-py · Locust · redis-benchmark (via Docker exec) · memtier_benchmark (via Docker image) · pandas/matplotlib for analysis
+Python 3.11+ · redis-py · Locust · redis-benchmark (via Docker exec) · memtier_benchmark (via Docker image) ·
+matplotlib for charts · pytest + ruff for the unit tests
 
 ## Prerequisites
 - Docker Desktop running
-- `pip install -r requirements.txt`
+- `pip install -r requirements-dev.txt` (runtime + pytest + ruff)
 - `.env` file present (copy from `.env.example`, defaults work for local Docker)
 
 ## Start / Stop Redis
 
 ```bash
-# Start (Redis + redis-exporter + Prometheus + Grafana)
-docker compose -f docker/docker-compose.yml up -d
-
-# Stop
+docker compose -f docker/docker-compose.yml up -d     # Redis + redis-exporter + Prometheus + Grafana
 docker compose -f docker/docker-compose.yml down
-
-# Verify Redis is up
-docker exec redis-perf redis-cli ping   # -> PONG
+docker exec redis-perf redis-cli ping                 # -> PONG
 ```
 
 Container name is `redis-perf` (used by runner.py for `docker exec`).
@@ -36,97 +26,69 @@ Docker network is `docker_redis-net` (used by memtier to reach Redis directly �
 ## Run Tests
 
 ```bash
-# Default set — TCs 1-10, 17-23, 25-29, no special config required (~35 min on laptop)
-python run_all.py
-
-# Specific TCs
-python run_all.py --tc 1 2 5
-
-# List all 25 TCs with descriptions
-python run_all.py --list
-
-# Report only (from already-saved results, no re-run)
-python run_all.py --report --no-plot
-
-# TC-11 (Locust end-to-end workflow)
-locust -f load_tests/locustfile.py WorkflowUser --headless -u 50 -r 10 --run-time 60s
-
-# TC-24 (Locust production workload)
-locust -f load_tests/locustfile.py ProductionWorkloadUser --headless -u 100 -r 20 --run-time 120s
+python run_all.py                     # default set (python run_all.py --list shows which), ~7 min on a laptop
+python run_all.py --tc 1 2 5          # specific TCs
+python run_all.py --save-as baseline  # name the run folder instead of a timestamp
+python run_all.py --report            # rebuild the report of the latest run (--report <run> for a named one)
+pytest                                # unit tests, no Redis needed (also run by GitHub Actions)
+ruff check . && ruff format --check .
 ```
 
-Each run **clears the results/ folder first** (JSON, CSV, PNG, HTML), then saves fresh results.
+Every run writes into its own folder `results/<timestamp|label>/` (never cleared): per-TC JSON, `_exec.json`
+(commands + raw output), `TC-NN_prom.json`, charts, `summary.csv`, `run.json` (statuses) and `report.html`.
+Exit code 1 if any TC fails. TC-11 and TC-24 are Locust-only: `--tc 11` prints the Locust command.
 
-## Key Files
+## Where things live
 
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
-| `benchmark/test_cases.py` | All TC implementations — edit here to tune parameters |
-| `benchmark/runner.py` | `run_in_container()`, `run_memtier()`, `redis_cli()` — logs every command to `_run_log` |
-| `benchmark/parser.py` | Parses raw redis-benchmark and memtier output into `BenchmarkResult` dicts |
-| `load_tests/locustfile.py` | Locust user classes: `WorkflowUser` (TC-11), `HotKeyUser` (TC-10), `ProductionWorkloadUser` (TC-24) |
-| `analysis/report.py` | HTML report generation, CSV export, matplotlib charts, `check_tc_results()` assertions |
-| `analysis/tc_metadata.py` | `TC_METADATA` dict — test names, descriptions, expected results, stakeholder text |
-| `monitor/redis_monitor.py` | Periodic INFO snapshot collector (run in a separate terminal during soak) |
-| `run_all.py` | CLI entry point — `TC_MAP` + `DEFAULT_TCS`, runs assertions after each TC |
-| `results/` | JSON output per TC, `_exec.json` sidecars (executed commands + raw output), gitignored |
+| `benchmark/cases/tcNN_<name>.py` | **One file per TC**: ID, NAME, TYPE, CATEGORY, DEFAULT, PARAMS, THRESHOLDS, COMMAND, DESCRIPTION, EXPECTED, STAKEHOLDER, `run()`, `check(data)`; optional `results_table`, `key_metric`, `chart` |
+| `benchmark/case.py` | The module contract, `load_cases()`, `Checks`, report blocks (`Table`, `KeyValues`, `Note`), command builders |
+| `benchmark/steps.py` | Shared workload steps: `bench()`, `BackgroundBench`, `seed_strings()`, `info_value()` |
+| `benchmark/results.py` | Run folders: `new_run`, `save_result`, `load_result`, `run.json` |
+| `benchmark/runner.py` / `parser.py` / `prometheus.py` | Tool execution + log, output parsers, Prometheus snapshots |
+| `analysis/report.py` + `analysis/templates/` | HTML report rendering only |
+| `analysis/catalogue.py` | Generates `docs/test-cases.md` from the case modules |
+| `tests/` | pytest; fixtures from the 2026-11-13 run (`tests/fixtures/run-2026-11-13`, raw tool output, `golden_checks.json`) |
 
-## Output Per Run
+## Rules for test cases
 
-After each run the `results/` folder contains:
-- `TC-NN_<name>_<timestamp>.json` — parsed results for each TC
-- `TC-NN_<name>_<timestamp>_exec.json` — every command executed + raw output (used in HTML report)
-- `summary_<timestamp>.csv` — flat CSV of all benchmark rows
-- `TC-02_curve_*.png`, `TC-19_mst_*.png`, `TC-22_scalability_*.png` — matplotlib charts
-- `report_<timestamp>.html` — self-contained HTML report (open in browser)
+- **Every fact once.** Numbers live in PARAMS and THRESHOLDS; `run()` and `check()` read them; COMMAND is built
+  from PARAMS with `benchmark_command()` / `memtier_command()`; the report prints PARAMS and THRESHOLDS. The prose
+  (DESCRIPTION, EXPECTED, STAKEHOLDER) must not repeat threshold numbers — a test enforces it.
+- **No hardcoded counts** of test cases anywhere (docs, report, tests): derive them from `load_cases()` or the run.
+- **Each TC sets its own preconditions**: never rely on what an earlier TC left in Redis. redis-benchmark without
+  `-r` uses the single key `key:__rand_int__`; TC-20 leaves a 100 KB value there, which silently made TC-21's
+  "light GET" a 100 KB read until TC-21 reset the key itself. Seed or reset the keys a TC reads.
+- **`check(data)` is pure**: no I/O, only the data `run()` returned. Hard gates use a real condition;
+  informational checks pass `True` with threshold `"informational"` (environment-dependent values).
+- **Prove each gate can fail**: add a breakage to `BREAKAGES` in `tests/test_cases.py` for every new hard gate.
+- **Threshold changes are deliberate**: `golden_checks.json` holds the verdicts of the 2026-11-13 run; if a
+  threshold changes on purpose, regenerate it and say why in the commit.
+- After adding or changing a TC: `python -m analysis.catalogue` (regenerates `docs/test-cases.md`), then `pytest`.
+- Laptop vs server: large sweeps carry a `# server: ...` comment next to the PARAMS value (TC-19, TC-21, TC-25).
 
-## HTML Report Features
+## Adding a test case
 
-- Pie chart + run metadata header
-- Expandable TC rows (click to open/close, PASS/FAIL/SKIP filter checkboxes)
-- Each TC card: description, expected, command, parameters | results table + assertion checks + chart
-- "What this means" panel (plain-English stakeholder explanation)
-- Executed Commands section: exact `docker exec` command + collapsible raw output per step
-- Assertion table: every check with threshold and actual value, colour-coded pass/fail
+1. Copy the closest `benchmark/cases/tcNN_*.py`, give it the next free number (file name and `ID` must match).
+2. Fill PARAMS/THRESHOLDS, the prose, `run()` and `check()`. `DEFAULT = True` only if it needs no special config
+   and runs in under ~5 min.
+3. `python -m analysis.catalogue`, add breakages for its gates in `tests/test_cases.py`, run `pytest`.
 
-## Assertions
-
-`check_tc_results(tc_num)` in `analysis/report.py` loads the latest JSON for a TC and runs
-per-TC assertions. Returns `(passed, checks)` where each check has `{label, passed, actual, threshold}`.
-
-`run_all.py` calls this after every TC and marks the TC FAIL if any check fails.
-Assertion failures print to console: `[FAIL] TC-NN: label: actual (expected threshold)`.
-
-When writing assertions, distinguish:
-- **Hard gates** — things that must be true (e.g. `p99 < 5ms`, `ops/sec > 0`)
-- **Informational** — diagnostic indicators that are recorded but don't fail the TC
-  (e.g. growth factor, comparison between environments)
+Nothing else needs registering: `load_cases()` discovers the file.
 
 ## TCs That Need Special Docker Config
-
-Restart Redis with a different conf before running these:
 
 ```bash
 # TC-12 — eviction
 docker run -d --name redis-perf -p 6379:6379 \
   -v "$PWD/docker/redis-eviction.conf:/usr/local/etc/redis/redis.conf" \
   redis:7.2-alpine redis-server /usr/local/etc/redis/redis.conf
-
-# TC-13 — RDB snapshot
-# use docker/redis-rdb.conf
-
-# TC-14 — AOF (run twice, once per file)
-# use docker/redis-aof-always.conf then docker/redis-aof-everysec.conf
+# TC-13 — docker/redis-rdb.conf;  TC-14 — run twice: redis-aof-always.conf, then redis-aof-everysec.conf
 ```
 
-## TCs Not in Default Flow
-
-| TC | Reason | How to run |
-|----|--------|-----------|
-| TC-11 | Locust only — raises NotImplementedError if called programmatically | `locust -f load_tests/locustfile.py WorkflowUser ...` |
-| TC-15 | 1-hour soak — excluded to keep default run fast | `python run_all.py --tc 15` |
-| TC-16 | Requires Redis Sentinel/Cluster | Needs separate cluster setup |
-| TC-24 | Locust only | `locust -f load_tests/locustfile.py ProductionWorkloadUser ...` |
+Not in the default run: TC-11 and TC-24 (Locust), TC-12–14 (special config), TC-15 (1-hour soak),
+TC-16 (needs Sentinel/Cluster).
 
 ## Environment Variables (.env)
 
@@ -138,123 +100,15 @@ docker run -d --name redis-perf -p 6379:6379 \
 | `REDIS_TLS` | `false` | Enable TLS (set `true` for remote/prod) |
 | `REDIS_CONTAINER` | `redis-perf` | Container name used for `docker exec` |
 | `DOCKER_NETWORK` | `docker_redis-net` | Docker network for memtier (find with `docker inspect redis-perf`) |
-| `RESULTS_DIR` | `results` | Output directory for result files |
-
-## Comparing Runs (Before / After)
-
-Archive a run to a named snapshot, then compare two archives:
-
-```bash
-# Save baseline before a change
-python run_all.py --save-as baseline
-
-# Make a change (different Redis config, server parameters, etc.)
-# then run again
-python run_all.py --save-as after-aof
-
-# Compare — shows per-TC, per-command RPS and p99 delta with regression flags
-python -m analysis.compare baseline after-aof
-
-# List all available archives
-python -m analysis.compare --list
-```
-
-Or use the `/compare` Claude skill: `/compare baseline after-aof`
-
-Archives are saved under `results/<label>/` and are **never cleared** by subsequent runs.
-The main `results/` folder is still cleared on every `python run_all.py` call.
-
-## Laptop vs Server Parameters
-
-Three TCs have commented-out server values in `benchmark/test_cases.py`:
-
-| TC | Laptop (active) | Server (in comment) |
-|----|----------------|---------------------|
-| TC-19 | `steps = [1,5,10,25,50,75,100,150]` | `+200,300,500` |
-| TC-21 | `requests=200_000` for light workloads | `requests=500_000` |
-| TC-25 | `levels = [10,50,100,250,500]` | `+1000,2000` |
-
-## Adding a New Test Case
-
-1. **Implement** — add `tcNN_name() -> dict` in `benchmark/test_cases.py`.
-   - Follow the existing docstring format: `TC-NN | Type: ... | Expected: ... | Command: ...`
-   - Call `_save("TC-NN_<name>", result_dict)` at the end — this saves the JSON and pops
-     the execution log into a `_exec.json` sidecar automatically.
-   - For laptop safety: add a `# server: <higher_value>` comment next to any large parameter.
-
-2. **Register** — in `run_all.py`:
-   - Import the function at the top.
-   - Add `NN: (tcNN_name, "Short description")` to `TC_MAP`.
-   - Add `NN` to `DEFAULT_TCS` only if it needs no special config and runs under ~5 min.
-
-3. **Metadata** — add an entry to `analysis/tc_metadata.py`:
-   ```python
-   NN: {
-       "name": "...",
-       "type": "...",          # Baseline / Scalability / Stress / Load / etc.
-       "category": "...",      # Match a category name from README (e.g. "Scalability Validation")
-       "description": "...",  # What the test measures and how
-       "expected": "...",     # Concrete expected outcomes / thresholds
-       "command": "...",      # The tool command (redis-benchmark / memtier / locust)
-       "params": "...",       # Key parameters as a readable string
-       "stakeholder": "...",  # Plain-English explanation for non-technical readers
-   }
-   ```
-
-4. **Assertions** — add a `elif tc_num == NN:` block in `check_tc_results()` in `analysis/report.py`.
-   - Use `_c(label, passed, actual, threshold)` for each check.
-   - Distinguish hard gates from informational checks (see Assertions section above).
+| `RESULTS_DIR` | `results` | Root folder for run folders |
 
 ## Observability During Tests
 
-### Grafana (recommended — visual, auto-refresh)
-
-**`http://localhost:3000`** (admin / admin) → Redis Perf → Redis Performance Test Suite
-
-Pre-built dashboard with 26 panels covering throughput, p50/p95/p99 latency, memory,
-keyspace hits/misses, evictions, connected clients, RDB persistence, slowlog, and error rate.
-Refreshes every 5 seconds. Open this before starting a long TC run.
-
-### Prometheus (raw queries)
-
-**`http://localhost:9090`** → Graph tab → enter a query → Execute
-
-Useful queries to run during a test:
-
-| What | Query |
-|------|-------|
-| Live throughput | `rate(redis_commands_processed_total[10s])` |
-| Memory used | `redis_memory_used_bytes` |
-| p99 latency (µs) | `histogram_quantile(0.99, rate(redis_commands_latencies_usec_bucket[10s]))` |
-| Connected clients | `redis_connected_clients` |
-| Evictions/sec | `rate(redis_evicted_keys_total[10s])` |
-| Cache hit rate % | `100 * rate(redis_keyspace_hits_total[1m]) / (rate(redis_keyspace_hits_total[1m]) + rate(redis_keyspace_misses_total[1m]))` |
-| BGSAVE in progress | `redis_rdb_bgsave_in_progress` |
-| Slowlog length | `redis_slowlog_length` |
-
-Prometheus is most useful for ad-hoc investigation. Grafana is better for watching during a run.
-The test suite also auto-queries Prometheus before/after each TC and stores the delta in a
-`TC-NN_prom_*.json` sidecar, which appears as a "Server Metrics" table in the HTML report.
-
-### redis-cli (command-line, no browser required)
-
-```bash
-# Live latency (updates continuously)
-docker exec redis-perf redis-cli --latency
-
-# Latency snapshots every 15s (good for spotting BGSAVE spikes)
-docker exec redis-perf redis-cli --latency-history
-
-# Memory and eviction
-docker exec redis-perf redis-cli INFO memory
-docker exec redis-perf redis-cli INFO stats | findstr evicted
-
-# Slow command log
-docker exec redis-perf redis-cli SLOWLOG GET 10
-
-# All metrics, live refresh
-docker exec redis-perf redis-cli --stat
-```
+- **Grafana** `http://localhost:3000` (admin/admin) → Redis Perf: 26 panels, 5 s refresh. Open it before a long run.
+- **Prometheus** `http://localhost:9090`: e.g. `rate(redis_commands_processed_total[10s])`,
+  `histogram_quantile(0.99, rate(redis_commands_latencies_usec_bucket[10s]))`, `redis_slowlog_length`.
+  The suite snapshots Prometheus before/after each TC into `TC-NN_prom.json` ("Server Metrics" in the report).
+- **redis-cli**: `docker exec redis-perf redis-cli --latency-history`, `INFO memory`, `SLOWLOG GET 10`, `--stat`.
 
 ## graphify
 

@@ -1,0 +1,393 @@
+4         Threads
+50        Connections per thread
+60        Seconds
+
+
+ALL STATS
+============================================================================================================================
+Type         Ops/sec     Hits/sec   Misses/sec    Avg. Latency     p50 Latency     p99 Latency   p99.9 Latency       KB/sec 
+----------------------------------------------------------------------------------------------------------------------------
+Sets        26842.16          ---          ---        22.79176         1.41500         3.00700         4.76700      2015.42 
+Gets       107362.08      8646.44     98715.64        25.87618         1.41500         2.99100         4.79900      4259.61 
+Waits           0.00          ---          ---             ---             ---             ---             ---          --- 
+Totals     134204.24      8646.44     98715.64        25.25926         1.41500         2.99100         4.79900      6275.02 
+
+
+Request Latency Distribution
+Type     <= msec         Percent
+------------------------------------------------------------------------
+SET       0.015        0.000
+SET       1.151        5.000
+SET       1.199       10.000
+SET       1.239       15.000
+SET       1.271       20.000
+SET       1.295       25.000
+SET       1.319       30.000
+SET       1.343       35.000
+SET       1.367       40.000
+SET       1.391       45.000
+SET       1.415       50.000
+SET       1.431       52.500
+SET       1.439       55.000
+SET       1.455       57.500
+SET       1.471       60.000
+SET       1.487       62.500
+SET       1.503       65.000
+SET       1.519       67.500
+SET       1.535       70.000
+SET       1.559       72.500
+SET       1.583       75.000
+SET       1.591       76.250
+SET       1.599       77.500
+SET       1.615       78.750
+SET       1.631       80.000
+SET       1.647       81.250
+SET       1.655       82.500
+SET       1.679       83.750
+SET       1.695       85.000
+SET       1.711       86.250
+SET       1.735       87.500
+SET       1.751       88.125
+SET       1.767       88.750
+SET       1.783       89.375
+SET       1.799       90.000
+SET       1.823       90.625
+SET       1.847       91.250
+SET       1.871       91.875
+SET       1.903       92.500
+SET       1.935       93.125
+SET       1.983       93.750
+SET       2.007       94.062
+SET       2.031       94.375
+SET       2.063       94.688
+SET       2.095       95.000
+SET       2.143       95.312
+SET       2.191       95.625
+SET       2.239       95.938
+SET       2.303       96.250
+SET       2.367       96.562
+SET       2.431       96.875
+SET       2.463       97.031
+SET       2.495       97.188
+SET       2.527       97.344
+SET       2.559       97.500
+SET       2.607       97.656
+SET       2.639       97.812
+SET       2.671       97.969
+SET       2.703       98.125
+SET       2.751       98.281
+SET       2.799       98.438
+SET       2.815       98.516
+SET       2.847       98.594
+SET       2.863       98.672
+SET       2.895       98.750
+SET       2.927       98.828
+SET       2.959       98.906
+SET       2.991       98.984
+SET       3.039       99.062
+SET       3.071       99.141
+SET       3.119       99.219
+SET       3.151       99.258
+SET       3.167       99.297
+SET       3.199       99.336
+SET       3.231       99.375
+SET       3.263       99.414
+SET       3.295       99.453
+SET       3.327       99.492
+SET       3.375       99.531
+SET       3.423       99.570
+SET       3.471       99.609
+SET       3.503       99.629
+SET       3.535       99.648
+SET       3.583       99.668
+SET       3.631       99.688
+SET       3.663       99.707
+SET       3.727       99.727
+SET       3.775       99.746
+SET       3.839       99.766
+SET       3.919       99.785
+SET       3.999       99.805
+SET       4.063       99.814
+SET       4.127       99.824
+SET       4.191       99.834
+SET       4.255       99.844
+SET       4.351       99.854
+SET       4.415       99.863
+SET       4.511       99.873
+SET       4.575       99.883
+SET       4.671       99.893
+SET       4.799       99.902
+SET       4.895       99.907
+SET       4.991       99.912
+SET       5.087       99.917
+SET       5.183       99.922
+SET       5.247       99.927
+SET       5.407       99.932
+SET       5.535       99.937
+SET       5.663       99.941
+SET       5.855       99.946
+SET       6.047       99.951
+SET       6.111       99.954
+SET       6.207       99.956
+SET       6.335       99.958
+SET       6.399       99.961
+SET       6.495       99.963
+SET       6.687       99.966
+SET       6.815       99.968
+SET       6.943       99.971
+SET       7.103       99.973
+SET       7.295       99.976
+SET       7.391       99.977
+SET       7.519       99.978
+SET       7.711       99.979
+SET       7.903       99.980
+SET       8.031       99.982
+SET       8.319       99.983
+SET       8.575       99.984
+SET       8.767       99.985
+SET       9.023       99.987
+SET       9.407       99.988
+SET       9.535       99.988
+SET       9.791       99.989
+SET       9.919       99.990
+SET       9.983       99.990
+SET      10.111       99.991
+SET      10.175       99.991
+SET      10.239       99.992
+SET      10.367       99.993
+SET      10.559       99.993
+SET      10.879       99.994
+SET      10.943       99.994
+SET      11.199       99.995
+SET      11.327       99.995
+SET      11.583       99.995
+SET      11.647       99.995
+SET      11.903       99.996
+SET      12.095       99.996
+SET      12.351       99.996
+SET    603979.750       99.997
+SET    603979.750      100.000
+---
+GET       0.015        0.000
+GET       1.151        5.000
+GET       1.199       10.000
+GET       1.239       15.000
+GET       1.271       20.000
+GET       1.295       25.000
+GET       1.319       30.000
+GET       1.343       35.000
+GET       1.367       40.000
+GET       1.391       45.000
+GET       1.415       50.000
+GET       1.431       52.500
+GET       1.439       55.000
+GET       1.455       57.500
+GET       1.471       60.000
+GET       1.487       62.500
+GET       1.503       65.000
+GET       1.519       67.500
+GET       1.535       70.000
+GET       1.559       72.500
+GET       1.583       75.000
+GET       1.591       76.250
+GET       1.599       77.500
+GET       1.615       78.750
+GET       1.631       80.000
+GET       1.647       81.250
+GET       1.663       82.500
+GET       1.679       83.750
+GET       1.695       85.000
+GET       1.719       86.250
+GET       1.735       87.500
+GET       1.751       88.125
+GET       1.767       88.750
+GET       1.783       89.375
+GET       1.799       90.000
+GET       1.823       90.625
+GET       1.847       91.250
+GET       1.871       91.875
+GET       1.903       92.500
+GET       1.943       93.125
+GET       1.983       93.750
+GET       2.007       94.062
+GET       2.031       94.375
+GET       2.063       94.688
+GET       2.095       95.000
+GET       2.143       95.312
+GET       2.191       95.625
+GET       2.239       95.938
+GET       2.303       96.250
+GET       2.367       96.562
+GET       2.431       96.875
+GET       2.463       97.031
+GET       2.495       97.188
+GET       2.527       97.344
+GET       2.575       97.500
+GET       2.607       97.656
+GET       2.639       97.812
+GET       2.671       97.969
+GET       2.703       98.125
+GET       2.751       98.281
+GET       2.799       98.438
+GET       2.815       98.516
+GET       2.831       98.594
+GET       2.863       98.672
+GET       2.895       98.750
+GET       2.927       98.828
+GET       2.959       98.906
+GET       2.991       98.984
+GET       3.023       99.062
+GET       3.071       99.141
+GET       3.103       99.219
+GET       3.135       99.258
+GET       3.151       99.297
+GET       3.183       99.336
+GET       3.215       99.375
+GET       3.247       99.414
+GET       3.279       99.453
+GET       3.327       99.492
+GET       3.359       99.531
+GET       3.407       99.570
+GET       3.471       99.609
+GET       3.503       99.629
+GET       3.535       99.648
+GET       3.567       99.668
+GET       3.615       99.688
+GET       3.663       99.707
+GET       3.711       99.727
+GET       3.775       99.746
+GET       3.839       99.766
+GET       3.919       99.785
+GET       3.999       99.805
+GET       4.047       99.814
+GET       4.127       99.824
+GET       4.191       99.834
+GET       4.255       99.844
+GET       4.351       99.854
+GET       4.415       99.863
+GET       4.511       99.873
+GET       4.607       99.883
+GET       4.703       99.893
+GET       4.863       99.902
+GET       4.927       99.907
+GET       5.023       99.912
+GET       5.119       99.917
+GET       5.215       99.922
+GET       5.375       99.927
+GET       5.503       99.932
+GET       5.599       99.937
+GET       5.727       99.941
+GET       5.887       99.946
+GET       6.047       99.951
+GET       6.111       99.954
+GET       6.239       99.956
+GET       6.335       99.958
+GET       6.399       99.961
+GET       6.495       99.963
+GET       6.655       99.966
+GET       6.751       99.968
+GET       6.847       99.971
+GET       7.007       99.973
+GET       7.231       99.976
+GET       7.327       99.977
+GET       7.391       99.978
+GET       7.519       99.979
+GET       7.647       99.980
+GET       7.871       99.982
+GET       8.031       99.983
+GET       8.255       99.984
+GET       8.575       99.985
+GET       8.767       99.987
+GET       9.087       99.988
+GET       9.279       99.988
+GET       9.535       99.989
+GET       9.727       99.990
+GET       9.919       99.990
+GET      10.047       99.991
+GET      10.175       99.991
+GET      10.239       99.992
+GET      10.431       99.993
+GET      10.815       99.993
+GET      11.135       99.994
+GET      11.327       99.994
+GET      11.519       99.995
+GET      11.647       99.995
+GET      11.775       99.995
+GET      12.031       99.995
+GET      12.351       99.996
+GET    603979.750       99.996
+GET    603979.750      100.000
+---
+WAIT      0.000      100.000
+
+Writing results to stdout
+[RUN #1] Preparing benchmark client...
+[RUN #1] Launching threads now...
+[RUN #1 2%,   0 secs]  4 threads 50 conns:      125284 ops,  125318 (avg:  125318) ops/sec, 5.74MB/sec (avg: 5.74MB/sec),  1.59 (avg:  1.59) msec latency
+[RUN #1 3%,   1 secs]  4 threads 50 conns:      256999 ops,  131693 (avg:  128506) ops/sec, 6.05MB/sec (avg: 5.89MB/sec),  1.52 (avg:  1.55) msec latency
+[RUN #1 5%,   3 secs]  4 threads 50 conns:      392300 ops,  135259 (avg:  130758) ops/sec, 6.21MB/sec (avg: 6.00MB/sec),  1.48 (avg:  1.53) msec latency
+[RUN #1 7%,   4 secs]  4 threads 50 conns:      519848 ops,  127531 (avg:  129951) ops/sec, 5.81MB/sec (avg: 5.95MB/sec),  1.57 (avg:  1.54) msec latency
+[RUN #1 8%,   5 secs]  4 threads 50 conns:      659771 ops,  139901 (avg:  131941) ops/sec, 6.33MB/sec (avg: 6.03MB/sec),  1.43 (avg:  1.51) msec latency
+[RUN #1 10%,   6 secs]  4 threads 50 conns:      784014 ops,  124206 (avg:  130652) ops/sec, 5.68MB/sec (avg: 5.97MB/sec),  1.61 (avg:  1.53) msec latency
+[RUN #1 12%,   7 secs]  4 threads 50 conns:      915177 ops,  131144 (avg:  130722) ops/sec, 6.00MB/sec (avg: 5.97MB/sec),  1.52 (avg:  1.53) msec latency
+[RUN #1 13%,   8 secs]  4 threads 50 conns:     1047150 ops,  131946 (avg:  130875) ops/sec, 5.94MB/sec (avg: 5.97MB/sec),  1.51 (avg:  1.53) msec latency
+[RUN #1 15%,   9 secs]  4 threads 50 conns:     1174916 ops,  127747 (avg:  130528) ops/sec, 5.85MB/sec (avg: 5.96MB/sec),  1.57 (avg:  1.53) msec latency
+[RUN #1 17%,  10 secs]  4 threads 50 conns:     1313063 ops,  138104 (avg:  131285) ops/sec, 6.30MB/sec (avg: 5.99MB/sec),  1.45 (avg:  1.52) msec latency
+[RUN #1 18%,  11 secs]  4 threads 50 conns:     1445488 ops,  132398 (avg:  131386) ops/sec, 6.01MB/sec (avg: 5.99MB/sec),  1.51 (avg:  1.52) msec latency
+[RUN #1 20%,  12 secs]  4 threads 50 conns:     1565716 ops,  120204 (avg:  130455) ops/sec, 5.50MB/sec (avg: 5.95MB/sec),  1.66 (avg:  1.53) msec latency
+[RUN #1 22%,  13 secs]  4 threads 50 conns:     1709013 ops,  143273 (avg:  131441) ops/sec, 6.52MB/sec (avg: 5.99MB/sec),  1.40 (avg:  1.52) msec latency
+[RUN #1 23%,  14 secs]  4 threads 50 conns:     1826823 ops,  117990 (avg:  130481) ops/sec, 5.37MB/sec (avg: 5.95MB/sec), 4959.81 (avg: 321.28) msec latency
+[RUN #1 25%,  15 secs]  4 threads 50 conns:     1953532 ops,  126685 (avg:  130228) ops/sec, 5.81MB/sec (avg: 5.94MB/sec),  1.58 (avg: 300.54) msec latency
+[RUN #1 27%,  16 secs]  4 threads 50 conns:     2084537 ops,  130983 (avg:  130275) ops/sec, 5.92MB/sec (avg: 5.94MB/sec),  1.53 (avg: 281.75) msec latency
+[RUN #1 28%,  17 secs]  4 threads 50 conns:     2230227 ops,  145667 (avg:  131181) ops/sec, 6.75MB/sec (avg: 5.99MB/sec),  1.37 (avg: 263.43) msec latency
+[RUN #1 30%,  18 secs]  4 threads 50 conns:     2375792 ops,  145543 (avg:  131979) ops/sec, 6.67MB/sec (avg: 6.03MB/sec),  1.37 (avg: 247.38) msec latency
+[RUN #1 32%,  19 secs]  4 threads 50 conns:     2521674 ops,  145857 (avg:  132709) ops/sec, 6.62MB/sec (avg: 6.06MB/sec),  1.37 (avg: 233.14) msec latency
+[RUN #1 33%,  20 secs]  4 threads 50 conns:     2670891 ops,  149134 (avg:  133531) ops/sec, 6.85MB/sec (avg: 6.10MB/sec),  1.34 (avg: 220.19) msec latency
+[RUN #1 35%,  21 secs]  4 threads 50 conns:     2813280 ops,  142362 (avg:  133951) ops/sec, 6.55MB/sec (avg: 6.12MB/sec),  1.40 (avg: 209.12) msec latency
+[RUN #1 37%,  22 secs]  4 threads 50 conns:     2942533 ops,  129235 (avg:  133737) ops/sec, 5.90MB/sec (avg: 6.11MB/sec),  1.55 (avg: 200.00) msec latency
+[RUN #1 38%,  23 secs]  4 threads 50 conns:     3085316 ops,  142744 (avg:  134129) ops/sec, 6.54MB/sec (avg: 6.13MB/sec),  1.40 (avg: 190.81) msec latency
+[RUN #1 40%,  24 secs]  4 threads 50 conns:     3224174 ops,  138834 (avg:  134325) ops/sec, 6.36MB/sec (avg: 6.14MB/sec),  1.44 (avg: 182.66) msec latency
+[RUN #1 42%,  25 secs]  4 threads 50 conns:     3364083 ops,  139889 (avg:  134547) ops/sec, 6.42MB/sec (avg: 6.15MB/sec),  1.43 (avg: 175.12) msec latency
+[RUN #1 43%,  26 secs]  4 threads 50 conns:     3501428 ops,  137325 (avg:  134654) ops/sec, 6.29MB/sec (avg: 6.15MB/sec),  1.46 (avg: 168.31) msec latency
+[RUN #1 45%,  27 secs]  4 threads 50 conns:     3645272 ops,  143811 (avg:  134993) ops/sec, 6.58MB/sec (avg: 6.17MB/sec),  1.39 (avg: 161.72) msec latency
+[RUN #1 47%,  28 secs]  4 threads 50 conns:     3786060 ops,  140759 (avg:  135199) ops/sec, 6.44MB/sec (avg: 6.18MB/sec),  1.42 (avg: 155.76) msec latency
+[RUN #1 48%,  29 secs]  4 threads 50 conns:     3930812 ops,  144728 (avg:  135528) ops/sec, 6.57MB/sec (avg: 6.19MB/sec),  1.38 (avg: 150.07) msec latency
+[RUN #1 50%,  30 secs]  4 threads 50 conns:     4082452 ops,  151619 (avg:  136064) ops/sec, 6.89MB/sec (avg: 6.22MB/sec),  1.32 (avg: 144.55) msec latency
+[RUN #1 52%,  31 secs]  4 threads 50 conns:     4226302 ops,  143832 (avg:  136315) ops/sec, 6.60MB/sec (avg: 6.23MB/sec),  1.39 (avg: 139.68) msec latency
+[RUN #1 53%,  32 secs]  4 threads 50 conns:     4361593 ops,  135271 (avg:  136282) ops/sec, 6.16MB/sec (avg: 6.23MB/sec),  1.48 (avg: 135.39) msec latency
+[RUN #1 55%,  33 secs]  4 threads 50 conns:     4503153 ops,  141542 (avg:  136442) ops/sec, 6.43MB/sec (avg: 6.23MB/sec),  1.41 (avg: 131.18) msec latency
+[RUN #1 57%,  34 secs]  4 threads 50 conns:     4622419 ops,  119242 (avg:  135936) ops/sec, 5.49MB/sec (avg: 6.21MB/sec),  1.68 (avg: 127.84) msec latency
+[RUN #1 58%,  35 secs]  4 threads 50 conns:     4763269 ops,  140831 (avg:  136076) ops/sec, 6.41MB/sec (avg: 6.22MB/sec),  1.42 (avg: 124.10) msec latency
+[RUN #1 60%,  36 secs]  4 threads 50 conns:     4891512 ops,  128220 (avg:  135857) ops/sec, 5.92MB/sec (avg: 6.21MB/sec),  1.56 (avg: 120.89) msec latency
+[RUN #1 62%,  37 secs]  4 threads 50 conns:     5015490 ops,  123951 (avg:  135536) ops/sec, 5.61MB/sec (avg: 6.19MB/sec),  1.61 (avg: 117.94) msec latency
+[RUN #1 63%,  38 secs]  4 threads 50 conns:     5155782 ops,  140277 (avg:  135660) ops/sec, 6.33MB/sec (avg: 6.19MB/sec),  1.43 (avg: 114.77) msec latency
+[RUN #1 65%,  39 secs]  4 threads 50 conns:     5285648 ops,  129843 (avg:  135511) ops/sec, 5.91MB/sec (avg: 6.19MB/sec),  1.54 (avg: 111.98) msec latency
+[RUN #1 67%,  40 secs]  4 threads 50 conns:     5423697 ops,  138029 (avg:  135574) ops/sec, 6.32MB/sec (avg: 6.19MB/sec),  1.45 (avg: 109.17) msec latency
+[RUN #1 68%,  41 secs]  4 threads 50 conns:     5558486 ops,  134714 (avg:  135553) ops/sec, 6.16MB/sec (avg: 6.19MB/sec),  1.48 (avg: 106.56) msec latency
+[RUN #1 70%,  42 secs]  4 threads 50 conns:     5667083 ops,  108574 (avg:  134911) ops/sec, 4.94MB/sec (avg: 6.16MB/sec),  1.84 (avg: 104.55) msec latency
+[RUN #1 72%,  43 secs]  4 threads 50 conns:     5805043 ops,  137945 (avg:  134981) ops/sec, 6.26MB/sec (avg: 6.16MB/sec),  1.45 (avg: 102.10) msec latency
+[RUN #1 73%,  44 secs]  4 threads 50 conns:     5932388 ops,  127545 (avg:  134813) ops/sec, 5.87MB/sec (avg: 6.16MB/sec), 6139.89 (avg: 231.71) msec latency
+[RUN #1 75%,  45 secs]  4 threads 50 conns:     6062985 ops,  130579 (avg:  134718) ops/sec, 6.03MB/sec (avg: 6.15MB/sec),  1.53 (avg: 226.75) msec latency
+[RUN #1 77%,  46 secs]  4 threads 50 conns:     6193085 ops,  130081 (avg:  134618) ops/sec, 5.92MB/sec (avg: 6.15MB/sec),  1.54 (avg: 222.02) msec latency
+[RUN #1 78%,  47 secs]  4 threads 50 conns:     6328261 ops,  135157 (avg:  134629) ops/sec, 6.18MB/sec (avg: 6.15MB/sec),  1.48 (avg: 217.31) msec latency
+[RUN #1 80%,  48 secs]  4 threads 50 conns:     6456811 ops,  128533 (avg:  134502) ops/sec, 5.82MB/sec (avg: 6.14MB/sec),  1.56 (avg: 213.01) msec latency
+[RUN #1 82%,  49 secs]  4 threads 50 conns:     6587440 ops,  130590 (avg:  134422) ops/sec, 5.94MB/sec (avg: 6.14MB/sec),  1.53 (avg: 208.82) msec latency
+[RUN #1 83%,  50 secs]  4 threads 50 conns:     6704224 ops,  116756 (avg:  134069) ops/sec, 5.30MB/sec (avg: 6.12MB/sec),  1.71 (avg: 205.21) msec latency
+[RUN #1 85%,  51 secs]  4 threads 50 conns:     6830996 ops,  126742 (avg:  133925) ops/sec, 5.78MB/sec (avg: 6.11MB/sec),  1.57 (avg: 201.43) msec latency
+[RUN #1 87%,  52 secs]  4 threads 50 conns:     6970652 ops,  139628 (avg:  134035) ops/sec, 6.42MB/sec (avg: 6.12MB/sec),  1.43 (avg: 197.43) msec latency
+[RUN #1 88%,  53 secs]  4 threads 50 conns:     7104166 ops,  133481 (avg:  134024) ops/sec, 6.11MB/sec (avg: 6.12MB/sec),  1.50 (avg: 193.74) msec latency
+[RUN #1 90%,  54 secs]  4 threads 50 conns:     7239013 ops,  134825 (avg:  134039) ops/sec, 6.13MB/sec (avg: 6.12MB/sec),  1.48 (avg: 190.16) msec latency
+[RUN #1 92%,  55 secs]  4 threads 50 conns:     7359750 ops,  120720 (avg:  133797) ops/sec, 5.57MB/sec (avg: 6.11MB/sec),  1.66 (avg: 187.07) msec latency
+[RUN #1 93%,  56 secs]  4 threads 50 conns:     7489612 ops,  129835 (avg:  133726) ops/sec, 5.88MB/sec (avg: 6.11MB/sec),  1.54 (avg: 183.85) msec latency
+[RUN #1 95%,  57 secs]  4 threads 50 conns:     7623928 ops,  134297 (avg:  133736) ops/sec, 6.20MB/sec (avg: 6.11MB/sec),  1.49 (avg: 180.64) msec latency
+[RUN #1 97%,  58 secs]  4 threads 50 conns:     7766541 ops,  142567 (avg:  133889) ops/sec, 6.48MB/sec (avg: 6.11MB/sec),  1.40 (avg: 177.35) msec latency
+[RUN #1 98%,  59 secs]  4 threads 50 conns:     7904762 ops,  138201 (avg:  133962) ops/sec, 6.27MB/sec (avg: 6.12MB/sec),  1.45 (avg: 174.27) msec latency
+[RUN #1 100%,  60 secs]  0 threads 50 conns:     8052342 ops,  138201 (avg:  134204) ops/sec, 6.27MB/sec (avg: 6.13MB/sec),  1.45 (avg: 171.10) msec latency
+
+warning: GET miss rate 91.95% above target 1.00% (5923003 misses / 6441795 ops)
+
+CPU Utilization Summary
+  Total CPU time:   83.869s  (user 24.240s, sys 59.629s)
+  Wall time:        60.002s
+  Cores used:       1.398   (avg 34.9% across 4 worker threads)
+  Peak utilization: 164.0%

@@ -1,0 +1,192 @@
+{
+  "runs": [
+    [
+      {
+        "command": "SET",
+        "requests_total": 100000,
+        "duration_sec": 0.7,
+        "rps": 143266.47,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.183,
+        "min_ms": 0.056,
+        "p50_ms": 0.175,
+        "p95_ms": 0.239,
+        "p99_ms": 0.423,
+        "p999_ms": 1.159
+      },
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.68,
+        "rps": 147492.62,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.177,
+        "min_ms": 0.048,
+        "p50_ms": 0.175,
+        "p95_ms": 0.231,
+        "p99_ms": 0.415,
+        "p999_ms": 0.799
+      }
+    ],
+    [
+      {
+        "command": "SET",
+        "requests_total": 100000,
+        "duration_sec": 0.69,
+        "rps": 144927.53,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.182,
+        "min_ms": 0.056,
+        "p50_ms": 0.175,
+        "p95_ms": 0.239,
+        "p99_ms": 0.463,
+        "p999_ms": 3.239
+      },
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.67,
+        "rps": 149700.61,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.175,
+        "min_ms": 0.048,
+        "p50_ms": 0.175,
+        "p95_ms": 0.223,
+        "p99_ms": 0.359,
+        "p999_ms": 0.879
+      }
+    ],
+    [
+      {
+        "command": "SET",
+        "requests_total": 100000,
+        "duration_sec": 0.68,
+        "rps": 146842.88,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.181,
+        "min_ms": 0.064,
+        "p50_ms": 0.175,
+        "p95_ms": 0.239,
+        "p99_ms": 0.415,
+        "p999_ms": 0.983
+      },
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.74,
+        "rps": 134770.89,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.2,
+        "min_ms": 0.032,
+        "p50_ms": 0.191,
+        "p95_ms": 0.287,
+        "p99_ms": 0.543,
+        "p999_ms": 2.167
+      }
+    ],
+    [
+      {
+        "command": "SET",
+        "requests_total": 100000,
+        "duration_sec": 0.71,
+        "rps": 141043.72,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.189,
+        "min_ms": 0.048,
+        "p50_ms": 0.183,
+        "p95_ms": 0.263,
+        "p99_ms": 0.463,
+        "p999_ms": 1.575
+      },
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.68,
+        "rps": 147929.0,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.177,
+        "min_ms": 0.048,
+        "p50_ms": 0.175,
+        "p95_ms": 0.231,
+        "p99_ms": 0.375,
+        "p999_ms": 0.807
+      }
+    ],
+    [
+      {
+        "command": "SET",
+        "requests_total": 100000,
+        "duration_sec": 0.66,
+        "rps": 152439.02,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.174,
+        "min_ms": 0.056,
+        "p50_ms": 0.167,
+        "p95_ms": 0.239,
+        "p99_ms": 0.431,
+        "p999_ms": 0.919
+      },
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.68,
+        "rps": 147929.0,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.176,
+        "min_ms": 0.056,
+        "p50_ms": 0.175,
+        "p95_ms": 0.223,
+        "p99_ms": 0.367,
+        "p999_ms": 0.703
+      }
+    ]
+  ],
+  "stats": {
+    "SET": {
+      "p99_values_ms": [
+        0.423,
+        0.463,
+        0.415,
+        0.463,
+        0.431
+      ],
+      "p99_mean_ms": 0.439,
+      "p99_stdev_ms": 0.023,
+      "p99_cv_pct": 5.2,
+      "verdict": "STABLE"
+    },
+    "GET": {
+      "p99_values_ms": [
+        0.415,
+        0.359,
+        0.543,
+        0.375,
+        0.367
+      ],
+      "p99_mean_ms": 0.412,
+      "p99_stdev_ms": 0.076,
+      "p99_cv_pct": 18.6,
+      "verdict": "UNSTABLE"
+    }
+  }
+}

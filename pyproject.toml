@@ -1,0 +1,25 @@
+[project]
+name = "qa-redis-perf"
+description = "Redis performance test suite: one file per test case, assertions, HTML report, Grafana dashboard"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["results", "graphify-out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "RUF001",  # en dash / em dash in prose strings is intended
+    "RUF012",  # class-level constant lists in Locust users
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]

@@ -1,0 +1,66 @@
+{
+  "single_key": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.65,
+      "rps": 152905.2,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.172,
+      "min_ms": 0.048,
+      "p50_ms": 0.167,
+      "p95_ms": 0.239,
+      "p99_ms": 0.415,
+      "p999_ms": 1.407
+    },
+    {
+      "command": "GET",
+      "requests_total": 100000,
+      "duration_sec": 0.72,
+      "rps": 138888.89,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.194,
+      "min_ms": 0.056,
+      "p50_ms": 0.183,
+      "p95_ms": 0.303,
+      "p99_ms": 0.551,
+      "p999_ms": 1.207
+    }
+  ],
+  "distributed_1M": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.76,
+      "rps": 132100.39,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.214,
+      "min_ms": 0.064,
+      "p50_ms": 0.191,
+      "p95_ms": 0.391,
+      "p99_ms": 0.663,
+      "p999_ms": 2.423
+    },
+    {
+      "command": "GET",
+      "requests_total": 100000,
+      "duration_sec": 0.79,
+      "rps": 127064.8,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.22,
+      "min_ms": 0.072,
+      "p50_ms": 0.199,
+      "p95_ms": 0.391,
+      "p99_ms": 0.647,
+      "p999_ms": 2.839
+    }
+  ]
+}

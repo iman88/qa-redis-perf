@@ -1,0 +1,38 @@
+
+<details class="tc-card" data-status="$status">
+  <summary class="tc-summary">
+    <span class="tc-num">$code</span>
+    $badge
+    <span class="tc-name">$name</span>
+    <span class="tc-type-tag">$type</span>
+    <span class="tc-metric">$metric</span>
+    <span class="tc-arrow">&#9660;</span>
+    <span class="tc-fail-reason">$fail_reason</span>
+  </summary>
+  <div class="tc-body">
+    <div class="tc-cat">$category</div>
+    <div class="tc-grid">
+      <div class="tc-left">
+        <h4 class="tc-section">Description</h4>
+        <p class="tc-p">$description</p>
+        <h4 class="tc-section">Expected</h4>
+        <p class="tc-p">$expected</p>
+        <h4 class="tc-section">Command</h4>
+        <code class="tc-cmd">$command</code>
+        <h4 class="tc-section">Parameters</h4>
+        <p class="tc-params">$params</p>
+        <h4 class="tc-section">Thresholds</h4>
+        <p class="tc-params">$thresholds</p>
+      </div>
+      <div class="tc-right">
+        <h4 class="tc-section">Results</h4>
+        $results
+        $checks
+        $prometheus
+        $charts
+      </div>
+    </div>
+    <div class="stakeholder"><p class="stakeholder-lbl">What this means</p><p class="stakeholder-txt">$stakeholder</p></div>
+    <div class="exec-wrap">$executed</div>
+  </div>
+</details>

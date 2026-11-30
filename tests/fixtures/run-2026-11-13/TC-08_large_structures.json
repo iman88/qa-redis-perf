@@ -1,0 +1,11 @@
+{
+  "LRANGE_50k": {
+    "elapsed_ms": 163.98
+  },
+  "LRANGE_1k": {
+    "elapsed_ms": 140.87
+  },
+  "SMEMBERS_50k": {
+    "elapsed_ms": 171.0
+  }
+}

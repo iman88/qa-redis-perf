@@ -1,0 +1,95 @@
+{
+  "light_GET": {
+    "benchmark": [
+      {
+        "command": "GET",
+        "requests_total": 200000,
+        "duration_sec": 11.67,
+        "rps": 17142.37,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.582,
+        "min_ms": 0.0,
+        "p50_ms": 0.535,
+        "p95_ms": 1.071,
+        "p99_ms": 1.599,
+        "p999_ms": 5.655
+      }
+    ],
+    "cpu_delta": {
+      "used_cpu_sys": 2.6382,
+      "used_cpu_user": 1.2105,
+      "used_cpu_sys_children": 0.0,
+      "used_cpu_user_children": 0.0
+    },
+    "cpu_per_1k_ops": {
+      "used_cpu_sys": 0.013191,
+      "used_cpu_user": 0.006052,
+      "used_cpu_sys_children": 0.0,
+      "used_cpu_user_children": 0.0
+    }
+  },
+  "light_SET": {
+    "benchmark": [
+      {
+        "command": "SET",
+        "requests_total": 200000,
+        "duration_sec": 1.6,
+        "rps": 125078.17,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.225,
+        "min_ms": 0.056,
+        "p50_ms": 0.191,
+        "p95_ms": 0.407,
+        "p99_ms": 0.783,
+        "p999_ms": 14.975
+      }
+    ],
+    "cpu_delta": {
+      "used_cpu_sys": 0.8559,
+      "used_cpu_user": 0.3077,
+      "used_cpu_sys_children": 0.0,
+      "used_cpu_user_children": 0.0
+    },
+    "cpu_per_1k_ops": {
+      "used_cpu_sys": 0.00428,
+      "used_cpu_user": 0.001538,
+      "used_cpu_sys_children": 0.0,
+      "used_cpu_user_children": 0.0
+    }
+  },
+  "heavy_SET_10KB": {
+    "benchmark": [
+      {
+        "command": "SET",
+        "requests_total": 100000,
+        "duration_sec": 0.76,
+        "rps": 131752.31,
+        "clients": 50,
+        "payload_bytes": 10240,
+        "pipeline": 1,
+        "avg_ms": 0.206,
+        "min_ms": 0.048,
+        "p50_ms": 0.191,
+        "p95_ms": 0.303,
+        "p99_ms": 0.527,
+        "p999_ms": 1.703
+      }
+    ],
+    "cpu_delta": {
+      "used_cpu_sys": 0.41,
+      "used_cpu_user": 0.1922,
+      "used_cpu_sys_children": 0.0,
+      "used_cpu_user_children": 0.0
+    },
+    "cpu_per_1k_ops": {
+      "used_cpu_sys": 0.0041,
+      "used_cpu_user": 0.001922,
+      "used_cpu_sys_children": 0.0,
+      "used_cpu_user_children": 0.0
+    }
+  }
+}

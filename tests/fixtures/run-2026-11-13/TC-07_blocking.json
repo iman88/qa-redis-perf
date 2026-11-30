@@ -1,0 +1,22 @@
+{
+  "note": "KEYS * fired during steady GET traffic. Compare p99 to TC-01 baseline. SLOWLOG shows the slow command.",
+  "keys_matched": 100000,
+  "traffic_results": [
+    {
+      "command": "GET",
+      "requests_total": 2000000,
+      "duration_sec": 13.76,
+      "rps": 145401.67,
+      "clients": 100,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.365,
+      "min_ms": 0.112,
+      "p50_ms": 0.335,
+      "p95_ms": 0.551,
+      "p99_ms": 0.863,
+      "p999_ms": 48.479
+    }
+  ],
+  "slowlog": "4\n1794561001\n47637\nKEYS\ntc07:key:*\n127.0.0.1:44120\n\n"
+}

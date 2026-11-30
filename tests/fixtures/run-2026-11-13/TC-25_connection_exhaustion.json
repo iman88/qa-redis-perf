@@ -1,0 +1,121 @@
+{
+  "summary": [
+    {
+      "connections": 10,
+      "rps": 130718.95,
+      "p99_ms": 0.183,
+      "p99_growth_vs_10": 1.0
+    },
+    {
+      "connections": 50,
+      "rps": 145137.88,
+      "p99_ms": 0.487,
+      "p99_growth_vs_10": 2.66
+    },
+    {
+      "connections": 100,
+      "rps": 165016.5,
+      "p99_ms": 0.695,
+      "p99_growth_vs_10": 3.8
+    },
+    {
+      "connections": 250,
+      "rps": 137513.75,
+      "p99_ms": 2.191,
+      "p99_growth_vs_10": 11.97
+    },
+    {
+      "connections": 500,
+      "rps": 141442.72,
+      "p99_ms": 3.503,
+      "p99_growth_vs_10": 19.14
+    }
+  ],
+  "steps": {
+    "10": [
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.76,
+        "rps": 130718.95,
+        "clients": 10,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.046,
+        "min_ms": 0.016,
+        "p50_ms": 0.047,
+        "p95_ms": 0.087,
+        "p99_ms": 0.183,
+        "p999_ms": 2.399
+      }
+    ],
+    "50": [
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.69,
+        "rps": 145137.88,
+        "clients": 50,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.185,
+        "min_ms": 0.056,
+        "p50_ms": 0.175,
+        "p95_ms": 0.279,
+        "p99_ms": 0.487,
+        "p999_ms": 1.719
+      }
+    ],
+    "100": [
+      {
+        "command": "GET",
+        "requests_total": 100000,
+        "duration_sec": 0.61,
+        "rps": 165016.5,
+        "clients": 100,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.324,
+        "min_ms": 0.08,
+        "p50_ms": 0.311,
+        "p95_ms": 0.479,
+        "p99_ms": 0.695,
+        "p999_ms": 1.967
+      }
+    ],
+    "250": [
+      {
+        "command": "GET",
+        "requests_total": 250000,
+        "duration_sec": 1.82,
+        "rps": 137513.75,
+        "clients": 250,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 0.948,
+        "min_ms": 0.296,
+        "p50_ms": 0.887,
+        "p95_ms": 1.271,
+        "p99_ms": 2.191,
+        "p999_ms": 9.351
+      }
+    ],
+    "500": [
+      {
+        "command": "GET",
+        "requests_total": 500000,
+        "duration_sec": 3.54,
+        "rps": 141442.72,
+        "clients": 500,
+        "payload_bytes": 3,
+        "pipeline": 1,
+        "avg_ms": 1.799,
+        "min_ms": 0.656,
+        "p50_ms": 1.711,
+        "p95_ms": 2.327,
+        "p99_ms": 3.503,
+        "p999_ms": 12.831
+      }
+    ]
+  }
+}
