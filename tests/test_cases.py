@@ -6,8 +6,9 @@ import json
 import pytest
 
 from benchmark.case import CATEGORIES, load_cases
+from benchmark.parser import parse_locust_stats
 from benchmark.results import load_all_results
-from tests.conftest import RUN_2026_11_13
+from tests.conftest import RUN_2026_11_13, raw
 
 RESULTS = load_all_results(RUN_2026_11_13)
 ALL_IDS = list(load_cases())
@@ -39,9 +40,9 @@ def test_prose_does_not_repeat_threshold_numbers(cases, n):
                 )
 
 
-def test_default_run_excludes_locust_special_config_soak_and_failover_cases(cases):
+def test_default_run_excludes_special_config_soak_and_failover_cases(cases):
     not_default = [n for n, c in cases.items() if not c.default]
-    assert not_default == [11, 12, 13, 14, 15, 16, 24]
+    assert not_default == [12, 13, 14, 15, 16]
 
 
 @pytest.mark.parametrize("n", sorted(RESULTS))
@@ -156,6 +157,50 @@ def test_tc08_server_time_gates_fail_when_the_data_breaks_them(cases, op, field,
     failing = [c["label"] for c in cases[8].check(data) if not c["passed"]]
 
     assert label in failing
+
+
+def _locust_data() -> dict:
+    rows = parse_locust_stats(raw("locust_stats.csv"))
+    return {
+        "user_class": "WorkflowUser",
+        "users": 20,
+        "run_time": "30s",
+        "operations": rows[:-1],
+        "aggregated": rows[-1],
+        "client_cpu_median_pct": 55.0,
+        "client_cpu_avg_pct": 54.0,
+        "client_cpu_max_pct": 70.0,
+        "html_report": "TC-11_locust.html",
+        "exit_code": 0,
+    }
+
+
+@pytest.mark.parametrize("n", [11, 24])
+def test_locust_cases_pass_on_a_healthy_run(cases, n):
+    checks = cases[n].check(_locust_data())
+
+    assert checks.passed, [c for c in checks if not c["passed"]]
+
+
+LOCUST_BREAKAGES = {
+    "client saturated": (lambda d: d.update(client_cpu_median_pct=97.0), "Load generator not saturated"),
+    "cpu not measured": (lambda d: d.update(client_cpu_median_pct=None), "Load generator not saturated"),
+    "cpu read as zero": (lambda d: d.update(client_cpu_median_pct=0.0), "Load generator not saturated"),
+    "a failed request": (lambda d: d["operations"][0].update(failures=1), "1_read_session: failed requests"),
+    "slow step": (lambda d: d["operations"][2].update(p99_ms=40.0), "2_rate_incr: p99 < 25 ms"),
+    "step never ran": (lambda d: d["operations"][3].update(requests=0), "3_cache_write: requests sent"),
+}
+
+
+@pytest.mark.parametrize("name", list(LOCUST_BREAKAGES))
+def test_a_locust_gate_fails_when_the_data_breaks_it(cases, name):
+    mutate, label = LOCUST_BREAKAGES[name]
+    data = _locust_data()
+    mutate(data)
+
+    failing = [c["label"] for c in cases[11].check(data) if not c["passed"]]
+
+    assert any(label in f for f in failing), failing
 
 
 def test_informational_checks_never_fail(cases):

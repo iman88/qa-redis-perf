@@ -2,7 +2,7 @@
 
 import pytest
 
-from benchmark.parser import parse_memtier, parse_redis_benchmark
+from benchmark.parser import parse_locust_stats, parse_memtier, parse_redis_benchmark
 from tests.conftest import raw
 
 
@@ -69,3 +69,16 @@ def test_memtier_sets_row_with_dashes_for_hits_and_misses_is_parsed():
 
     assert metrics["sets_ops_per_sec"] == 26842.16
     assert (metrics["sets_avg_ms"], metrics["sets_p50_ms"], metrics["sets_p99_ms"]) == (22.79176, 1.415, 3.007)
+
+
+def test_locust_stats_csv_from_a_real_run_gives_one_row_per_operation_plus_aggregated():
+    rows = parse_locust_stats(raw("locust_stats.csv"))
+
+    names = [r["name"] for r in rows]
+    assert names[-1] == "Aggregated"
+    assert set(names[:-1]) == {"1_read_session", "2_rate_expire", "2_rate_incr", "3_cache_write", "4_event_publish"}
+    first = rows[0]
+    assert (first["requests"], first["failures"]) == (11638, 0)
+    assert (first["p50_ms"], first["p95_ms"], first["p99_ms"]) == (5.0, 12.0, 17.0)
+    assert first["avg_ms"] == pytest.approx(5.457, abs=0.001)
+    assert sum(r["requests"] for r in rows[:-1]) == rows[-1]["requests"]

@@ -15,7 +15,7 @@ from pathlib import Path
 from string import Template
 from typing import Any
 
-from benchmark.case import NO_THRESHOLDS, Block, KeyValues, Note, PerfCase, Table, bench_table, format_params
+from benchmark.case import NO_THRESHOLDS, Block, KeyValues, Link, Note, PerfCase, Table, bench_table, format_params
 from benchmark.results import load_exec, load_prometheus, load_result
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -46,6 +46,8 @@ def _cell(value: Any, tag: str = "td") -> str:
 
 
 def render_block(block: Block) -> str:
+    if isinstance(block, Link):
+        return f'<p class="tc-link"><a href="{_e(block.href)}" target="_blank" rel="noopener">{_e(block.text)}</a></p>'
     if isinstance(block, Note):
         css = f" class='{_e(block.css_class)}'" if block.css_class else ""
         return f"<p{css}>{_e(block.text)}</p>"

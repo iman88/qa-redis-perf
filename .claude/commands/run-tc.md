@@ -34,8 +34,9 @@ Interpret $ARGUMENTS as follows:
 
   > Each run writes into its own folder `results/<timestamp>/`; earlier runs are kept.
 
-- "11" or "24" -> these are Locust TCs; run `python run_all.py --tc <n>` to print the exact Locust command,
-  then remind the user to run it directly
+- "11" or "24" -> these run Locust headless through `python run_all.py --tc <n>`; mention that the card links to
+  Locust's own HTML report and that a failed "Load generator not saturated" check means the client, not Redis,
+  was the limit (lower the users in PARAMS)
 
 - "15" -> warn this is a 1-hour soak test and confirm before running
 

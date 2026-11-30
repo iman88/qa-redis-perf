@@ -96,7 +96,15 @@ class Note:
     css_class: str = ""
 
 
-Block = Table | KeyValues | Note
+@dataclass(frozen=True)
+class Link:
+    """A link to a file in the same run folder (e.g. Locust's own HTML report)."""
+
+    text: str
+    href: str
+
+
+Block = Table | KeyValues | Note | Link
 
 
 @dataclass(frozen=True)
