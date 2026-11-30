@@ -13,6 +13,7 @@ TC-10 — Hot key contention (headless):
 TC-24 — Realistic production workload (headless):
     locust -f load_tests/locustfile.py ProductionWorkloadUser --headless -u 100 -r 20 --run-time 120s
 """
+
 import os
 import random
 import time
@@ -68,24 +69,26 @@ class WorkflowUser(RedisUser):
     TC-11: Simulates a realistic user flow.
     read session → check rate limit → write cache → publish event
     """
+
     wait_time = between(0.01, 0.05)
 
     @task
     def full_workflow(self):
         uid = random.randint(1, 10_000)
 
-        self._timed("1_read_session",    self.r.get,    f"session:{uid}")
+        self._timed("1_read_session", self.r.get, f"session:{uid}")
         count = self._timed("2_rate_incr", self.r.incr, f"rate:{uid}")
         if count == 1:
-            self._timed("2_rate_expire",   self.r.expire, f"rate:{uid}", 60)
-        self._timed("3_cache_write",     self.r.setex,  f"cache:{uid}", 300, f"result:{uid}")
-        self._timed("4_event_publish",   self.r.publish, "events:user", f"uid:{uid}")
+            self._timed("2_rate_expire", self.r.expire, f"rate:{uid}", 60)
+        self._timed("3_cache_write", self.r.setex, f"cache:{uid}", 300, f"result:{uid}")
+        self._timed("4_event_publish", self.r.publish, "events:user", f"uid:{uid}")
 
 
 class HotKeyUser(RedisUser):
     """
     TC-10: Concentrated access on 2 hot keys — simulates hot-key contention.
     """
+
     wait_time = between(0.001, 0.01)
     _HOT_KEYS = ["hot:key:1", "hot:key:2"]
 
@@ -106,6 +109,7 @@ class ProductionWorkloadUser(RedisUser):
          5% ZADD (leaderboard), 2% INCR (rate-limit counter).
     Measures p95/p99 per operation type across all user concurrency.
     """
+
     wait_time = between(0.005, 0.02)
 
     @task(70)

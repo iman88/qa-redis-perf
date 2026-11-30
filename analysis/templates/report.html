@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redis Perf Report - $run_date</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f0f2f5;color:#2d3436}
+.wrap{max-width:1200px;margin:0 auto;padding:24px}
+h1{color:#2d3436;margin:0 0 4px}
+h2{color:#636e72;border-bottom:2px solid #dfe6e9;padding-bottom:6px;margin-top:36px}
+
+table{width:100%;border-collapse:collapse;font-size:.87em;margin-bottom:10px}
+th{background:#2d3436;color:#fff;padding:8px 12px;text-align:left;font-weight:600;white-space:nowrap}
+td{padding:7px 12px;border-bottom:1px solid #eee;vertical-align:top}
+tr:nth-child(even) td{background:#fafafa}
+tr:hover td{background:#eaf4fb}
+
+.badge{padding:3px 12px;border-radius:12px;font-weight:bold;font-size:.85em;white-space:nowrap}
+.badge-sm{padding:2px 10px;border-radius:10px;font-weight:bold;font-size:.82em;white-space:nowrap}
+.badge-pass{background:#00b894;color:#fff}
+.badge-fail{background:#d63031;color:#fff}
+.badge-skip{background:#fdcb6e;color:#333}
+
+.run-meta{color:#636e72;margin:4px 0}
+.status-counts{margin:10px 0;display:flex;align-items:center;gap:8px}
+.stat-badge{padding:4px 14px;border-radius:12px;font-weight:bold}
+
+.filter-bar{display:flex;align-items:center;gap:20px;margin:-8px 0 16px;flex-wrap:wrap}
+.filter-bar>span{color:#636e72;font-size:.9em}
+.filter-lbl{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.9em;font-weight:bold}
+.filter-lbl-pass{color:#00b894}
+.filter-lbl-fail{color:#d63031}
+.filter-lbl-skip{color:#e17055}
+#filter-count{color:#636e72;font-size:.85em}
+
+.tc-card{margin-bottom:6px;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tc-summary{background:#2d3436;color:#fff;padding:13px 20px;cursor:pointer;
+            display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none;user-select:none}
+.tc-summary::-webkit-details-marker{display:none}
+.tc-num{font-weight:bold;letter-spacing:.4px;white-space:nowrap}
+.tc-name{flex:1;font-size:1em}
+.tc-type-tag{font-size:.8em;opacity:.65;white-space:nowrap}
+.tc-metric{font-size:.82em;color:#81ecec;white-space:nowrap}
+.tc-fail-reason{font-size:.82em;color:#ff7675;flex-basis:100%;padding-left:2px}
+.tc-fail-reason:empty{display:none}
+.tc-arrow{font-size:1em;opacity:.6;margin-left:4px;display:inline-block;transition:transform .2s}
+.tc-card[open] .tc-arrow{transform:rotate(180deg)}
+.tc-body{background:#fff}
+.tc-cat{background:#636e72;color:#dfe6e9;padding:4px 20px;font-size:.81em}
+.tc-grid{display:grid;grid-template-columns:1fr 1fr}
+.tc-left{padding:20px;border-right:1px solid #eee}
+.tc-right{padding:20px}
+.tc-section{color:#2d3436;margin:0 0 6px;font-size:.9em;text-transform:uppercase;
+            letter-spacing:.5px;border-bottom:1px solid #eee;padding-bottom:4px}
+.tc-p{margin:0 0 14px;color:#555;line-height:1.6;font-size:.9em}
+.tc-cmd{display:block;background:#2d3436;color:#81ecec;border-radius:5px;
+        padding:10px 14px;font-size:.81em;white-space:pre-wrap;margin-bottom:14px}
+.tc-params{margin:0 0 14px;color:#555;font-size:.84em;line-height:1.7}
+.tc-note{font-style:italic}
+.tc-no-data{color:#999;font-style:italic}
+
+.stakeholder{margin:0 20px 16px;padding:14px 18px;background:#f0f7ff;
+             border-left:4px solid #0984e3;border-radius:0 6px 6px 0}
+.stakeholder-lbl{margin:0 0 4px;font-size:.76em;font-weight:bold;color:#0984e3;
+                 text-transform:uppercase;letter-spacing:.6px}
+.stakeholder-txt{margin:0;color:#2d3436;font-size:.9em;line-height:1.65}
+
+.exec-wrap{padding:0 20px 16px;border-top:1px solid #f0f2f5}
+.exec-outer{margin-top:16px}
+.exec-outer>summary{cursor:pointer;font-weight:bold;color:#636e72;padding:6px 0}
+.exec-entry{margin-top:10px}
+.exec-block{background:#2d3436;border-radius:6px;padding:12px;margin-bottom:4px}
+.exec-step{color:#81ecec;font-size:.78em;margin-bottom:6px;font-weight:bold}
+.exec-cmd{color:#dfe6e9;font-size:.8em;white-space:pre-wrap;word-break:break-all}
+.exec-raw{margin-left:12px}
+.exec-raw>summary{cursor:pointer;color:#636e72;font-size:.83em;padding:4px 0}
+.exec-pre{background:#f5f6fa;border:1px solid #dfe6e9;border-radius:4px;padding:10px;
+          font-size:.76em;overflow-x:auto;white-space:pre-wrap;max-height:400px;overflow-y:auto}
+
+.block-lbl{margin:14px 0 6px;font-size:.78em;font-weight:bold;color:#636e72;
+           text-transform:uppercase;letter-spacing:.6px}
+.assert-tbl,.prom-tbl{font-size:.82em}
+.assert-tbl th:first-child{width:24px}
+.assert-ok{color:#00b894;font-weight:bold;text-align:center}
+.assert-fail{color:#d63031;font-weight:bold;text-align:center}
+.assert-thresh{color:#636e72}
+.assert-actual-fail{color:#d63031;font-weight:bold}
+.prom-section{margin-top:16px;padding-top:4px;border-top:1px dashed #dfe6e9}
+
+.chart-wrap{margin-top:16px}
+.chart-img{max-width:100%;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+.val-pass{color:#00b894;font-weight:bold}
+.val-fail{color:#d63031;font-weight:bold}
+.val-warn{color:#e17055}
+.eff-good{color:#00b894;font-weight:bold}
+.eff-mid{color:#e17055;font-weight:bold}
+.eff-bad{color:#d63031;font-weight:bold}
+
+@media(max-width:800px){.tc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="report-header">
+    <h1>Redis Performance Report</h1>
+    <p class="run-meta">Run: <strong>$run_id</strong> &nbsp;|&nbsp; Date: <strong>$run_date</strong> &nbsp;|&nbsp; Duration: <strong>$duration</strong></p>
+    <p class="status-counts">
+      <span class="run-meta">$n_total test cases:</span>
+      <span class="stat-badge badge-pass">PASS $n_pass</span>
+      <span class="stat-badge badge-fail">FAIL $n_fail</span>
+      <span class="stat-badge badge-skip">SKIP $n_skip</span>
+    </p>
+  </div>
+
+  <h2>Test Cases</h2>
+  <div class="filter-bar">
+    <span>Click any row to expand. Filter:</span>
+    <label class="filter-lbl filter-lbl-pass"><input type="checkbox" id="cb-pass" checked onchange="applyFilter()"> PASS</label>
+    <label class="filter-lbl filter-lbl-fail"><input type="checkbox" id="cb-fail" checked onchange="applyFilter()"> FAIL</label>
+    <label class="filter-lbl filter-lbl-skip"><input type="checkbox" id="cb-skip" checked onchange="applyFilter()"> SKIP</label>
+    <span id="filter-count"></span>
+  </div>
+  <div id="tc-list">$tc_cards</div>
+  <script>
+    function applyFilter() {
+      var show = {
+        PASS: document.getElementById('cb-pass').checked,
+        FAIL: document.getElementById('cb-fail').checked,
+        SKIP: document.getElementById('cb-skip').checked
+      };
+      var items = document.querySelectorAll('#tc-list details[data-status]');
+      var visible = 0;
+      items.forEach(function (el) {
+        var v = show[el.getAttribute('data-status')] !== false;
+        el.style.display = v ? '' : 'none';
+        if (v) visible++;
+      });
+      document.getElementById('filter-count').textContent = 'Showing ' + visible + ' of ' + items.length;
+    }
+    applyFilter();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "duration_sec": 10.0,
+  "message_size_bytes": 64,
+  "published": 15125,
+  "received": 15125,
+  "publish_rate_per_sec": 1512,
+  "subscribe_rate_per_sec": 1512,
+  "loss_pct": 0.0
+}

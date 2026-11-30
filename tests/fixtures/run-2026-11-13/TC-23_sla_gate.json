@@ -1,0 +1,27 @@
+{
+  "sla_config": {
+    "p95_sla_ms": 2.0,
+    "p99_sla_ms": 5.0,
+    "min_rps": 50000.0
+  },
+  "overall": "PASS",
+  "violations": [],
+  "verdicts": [
+    {
+      "command": "SET",
+      "rps": 143781.45,
+      "p95_ms": 0.359,
+      "p99_ms": 0.663,
+      "violations": [],
+      "status": "PASS"
+    },
+    {
+      "command": "GET",
+      "rps": 129449.84,
+      "p95_ms": 0.343,
+      "p99_ms": 0.591,
+      "violations": [],
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "note": "Compare traffic p99 with TC-07 (KEYS *) and TC-01 (baseline). SCAN should show no spike.",
+  "keys_scanned": 100000,
+  "scan_elapsed_sec": 1.992,
+  "scan_rate_keys_per_sec": 50191,
+  "traffic_results": [
+    {
+      "command": "GET",
+      "requests_total": 2000000,
+      "duration_sec": 13.53,
+      "rps": 147819.66,
+      "clients": 100,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.358,
+      "min_ms": 0.112,
+      "p50_ms": 0.335,
+      "p95_ms": 0.535,
+      "p99_ms": 0.807,
+      "p999_ms": 11.879
+    }
+  ],
+  "slowlog": "\n"
+}

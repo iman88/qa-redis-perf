@@ -1,0 +1,9 @@
+{
+  "messages": 100000,
+  "message_size_bytes": 64,
+  "xadd_rps": 116774,
+  "xread_rps": 144611,
+  "write_elapsed_sec": 0.856,
+  "read_elapsed_sec": 0.692,
+  "stream_length": 100000
+}

@@ -16,8 +16,9 @@ The README section "🔄 Maintenance & planned updates" is the checklist. Work t
    - change the pin, `pip install -r requirements.txt`, then `docker compose -f docker/docker-compose.yml up -d`
      and `python run_all.py`. TC-21 cpu_overhead can fail under host load; rerun that TC alone to confirm.
 3. **Benchmarks must stay comparable.** Before changing anything that affects the numbers (Redis version,
-   memtier, client library), save a baseline (`python run_all.py --save-as before-<change>`), then
-   `--save-as after-<change>` and `/compare` them. Never mix results from different versions in one report.
+   memtier, client library), run `python run_all.py --save-as before-<change>`, apply the change, run
+   `--save-as after-<change>`, and read the two reports side by side (`results/<label>/report.html`). Each run has
+   its own folder, so one report never holds results from two versions.
 4. **Update the table**: new current versions, end-of-life dates, urgency (✅ when nothing is due) and the
    "Checked on" date. Tell the user what changed and what is still due.
 

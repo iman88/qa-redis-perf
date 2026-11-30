@@ -1,0 +1,130 @@
+{
+  "64": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.72,
+      "rps": 139470.02,
+      "clients": 50,
+      "payload_bytes": 64,
+      "pipeline": 1,
+      "avg_ms": 0.195,
+      "min_ms": 0.056,
+      "p50_ms": 0.183,
+      "p95_ms": 0.311,
+      "p99_ms": 0.487,
+      "p999_ms": 1.127
+    },
+    {
+      "command": "GET",
+      "requests_total": 100000,
+      "duration_sec": 0.67,
+      "rps": 148588.42,
+      "clients": 50,
+      "payload_bytes": 64,
+      "pipeline": 1,
+      "avg_ms": 0.18,
+      "min_ms": 0.048,
+      "p50_ms": 0.175,
+      "p95_ms": 0.263,
+      "p99_ms": 0.423,
+      "p999_ms": 1.255
+    }
+  ],
+  "512": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.72,
+      "rps": 139470.02,
+      "clients": 50,
+      "payload_bytes": 512,
+      "pipeline": 1,
+      "avg_ms": 0.191,
+      "min_ms": 0.048,
+      "p50_ms": 0.183,
+      "p95_ms": 0.279,
+      "p99_ms": 0.479,
+      "p999_ms": 1.119
+    },
+    {
+      "command": "GET",
+      "requests_total": 100000,
+      "duration_sec": 0.75,
+      "rps": 133689.83,
+      "clients": 50,
+      "payload_bytes": 512,
+      "pipeline": 1,
+      "avg_ms": 0.197,
+      "min_ms": 0.064,
+      "p50_ms": 0.191,
+      "p95_ms": 0.279,
+      "p99_ms": 0.447,
+      "p999_ms": 1.143
+    }
+  ],
+  "1024": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.69,
+      "rps": 145985.41,
+      "clients": 50,
+      "payload_bytes": 1024,
+      "pipeline": 1,
+      "avg_ms": 0.183,
+      "min_ms": 0.048,
+      "p50_ms": 0.175,
+      "p95_ms": 0.279,
+      "p99_ms": 0.439,
+      "p999_ms": 1.287
+    },
+    {
+      "command": "GET",
+      "requests_total": 100000,
+      "duration_sec": 0.84,
+      "rps": 118764.84,
+      "clients": 50,
+      "payload_bytes": 1024,
+      "pipeline": 1,
+      "avg_ms": 0.23,
+      "min_ms": 0.056,
+      "p50_ms": 0.207,
+      "p95_ms": 0.399,
+      "p99_ms": 0.679,
+      "p999_ms": 2.223
+    }
+  ],
+  "10240": [
+    {
+      "command": "SET",
+      "requests_total": 100000,
+      "duration_sec": 0.81,
+      "rps": 123304.56,
+      "clients": 50,
+      "payload_bytes": 10240,
+      "pipeline": 1,
+      "avg_ms": 0.221,
+      "min_ms": 0.072,
+      "p50_ms": 0.207,
+      "p95_ms": 0.359,
+      "p99_ms": 0.543,
+      "p999_ms": 2.407
+    },
+    {
+      "command": "GET",
+      "requests_total": 100000,
+      "duration_sec": 1.14,
+      "rps": 87796.3,
+      "clients": 50,
+      "payload_bytes": 10240,
+      "pipeline": 1,
+      "avg_ms": 0.325,
+      "min_ms": 0.096,
+      "p50_ms": 0.295,
+      "p95_ms": 0.583,
+      "p99_ms": 0.967,
+      "p999_ms": 3.855
+    }
+  ]
+}

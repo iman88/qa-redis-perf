@@ -1,7 +1,6 @@
 import os
 import subprocess
 from dataclasses import dataclass, field
-from typing import Optional
 
 from dotenv import load_dotenv
 
@@ -22,7 +21,7 @@ class BenchmarkConfig:
     clients: int = 50
     pipeline: int = 1
     data_size: int = 3
-    keyspace: Optional[int] = None
+    keyspace: int | None = None
     threads: int = 1
     description: str = ""
     extra_args: list[str] = field(default_factory=list)
@@ -44,14 +43,22 @@ def run_in_container(cfg: BenchmarkConfig) -> str:
     """Run redis-benchmark inside the Redis Docker container."""
     args = [
         "redis-benchmark",
-        "-h", REDIS_HOST,
-        "-p", str(REDIS_PORT),
-        "-t", ",".join(cfg.commands),
-        "-n", str(cfg.requests),
-        "-c", str(cfg.clients),
-        "-P", str(cfg.pipeline),
-        "-d", str(cfg.data_size),
-        "--threads", str(cfg.threads),
+        "-h",
+        REDIS_HOST,
+        "-p",
+        str(REDIS_PORT),
+        "-t",
+        ",".join(cfg.commands),
+        "-n",
+        str(cfg.requests),
+        "-c",
+        str(cfg.clients),
+        "-P",
+        str(cfg.pipeline),
+        "-d",
+        str(cfg.data_size),
+        "--threads",
+        str(cfg.threads),
     ]
     if REDIS_PASSWORD:
         args += ["-a", REDIS_PASSWORD, "--no-auth-warning"]
@@ -59,7 +66,7 @@ def run_in_container(cfg: BenchmarkConfig) -> str:
         args += ["-r", str(cfg.keyspace)]
     args += cfg.extra_args
 
-    cmd = ["docker", "exec", REDIS_CONTAINER] + args
+    cmd = ["docker", "exec", REDIS_CONTAINER, *args]
     cmd_str = " ".join(cmd)
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     if result.returncode != 0:
@@ -74,11 +81,16 @@ def run_memtier(test_id: str, extra_args: list[str]) -> str:
     # host-gateway does not work reliably on Windows Docker Desktop.
     docker_network = os.getenv("DOCKER_NETWORK", "docker_redis-net")
     cmd = [
-        "docker", "run", "--rm",
-        "--network", docker_network,
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        docker_network,
         MEMTIER_IMAGE,
-        "-s", REDIS_CONTAINER,
-        "-p", str(REDIS_PORT),
+        "-s",
+        REDIS_CONTAINER,
+        "-p",
+        str(REDIS_PORT),
     ]
     if REDIS_PASSWORD:
         cmd += ["-a", REDIS_PASSWORD]

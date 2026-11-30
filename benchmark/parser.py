@@ -1,6 +1,5 @@
 import re
-from dataclasses import dataclass, asdict
-from typing import Optional
+from dataclasses import asdict, dataclass
 
 
 @dataclass
@@ -12,12 +11,12 @@ class BenchmarkResult:
     clients: int
     payload_bytes: int
     pipeline: int
-    avg_ms: Optional[float] = None
-    min_ms: Optional[float] = None
-    p50_ms: Optional[float] = None
-    p95_ms: Optional[float] = None
-    p99_ms: Optional[float] = None
-    p999_ms: Optional[float] = None
+    avg_ms: float | None = None
+    min_ms: float | None = None
+    p50_ms: float | None = None
+    p95_ms: float | None = None
+    p99_ms: float | None = None
+    p999_ms: float | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -41,12 +40,12 @@ def parse_redis_benchmark(raw: str) -> list[BenchmarkResult]:
     return results
 
 
-def _parse_block(command: str, block: str) -> Optional[BenchmarkResult]:
-    def _float(pattern: str) -> Optional[float]:
+def _parse_block(command: str, block: str) -> BenchmarkResult | None:
+    def _float(pattern: str) -> float | None:
         m = re.search(pattern, block, re.IGNORECASE)
         return float(m.group(1)) if m else None
 
-    def _int(pattern: str) -> Optional[int]:
+    def _int(pattern: str) -> int | None:
         m = re.search(pattern, block, re.IGNORECASE)
         return int(m.group(1)) if m else None
 
@@ -105,12 +104,15 @@ def parse_memtier(raw: str) -> dict:
         for label, val in zip(
             ["ops_per_sec", "hits_per_sec", "misses_per_sec", "avg_ms", "p50_ms", "p99_ms"],
             totals.groups(),
+            strict=False,
         ):
             metrics[label] = float(val)
 
     for op in ("Sets", "Gets"):
+        # Columns: Ops/sec, Hits/sec, Misses/sec, Avg, p50, p99. memtier prints "---" for hits and
+        # misses on the Sets row, so those two columns accept dashes.
         m = re.search(
-            rf"{op}\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)",
+            rf"{op}\s+([\d.]+)\s+([\d.]+|-+)\s+([\d.]+|-+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)",
             raw,
         )
         if m:

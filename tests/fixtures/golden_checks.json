@@ -1,0 +1,838 @@
+{
+ "1": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "SET p99",
+    "passed": true,
+    "actual": "0.095 ms",
+    "threshold": "< 1.0 ms"
+   },
+   {
+    "label": "SET p50",
+    "passed": true,
+    "actual": "0.031 ms",
+    "threshold": "< 0.5 ms"
+   },
+   {
+    "label": "SET rps",
+    "passed": true,
+    "actual": "27,910 req/s",
+    "threshold": "> 10,000 req/s"
+   },
+   {
+    "label": "GET p99",
+    "passed": true,
+    "actual": "0.103 ms",
+    "threshold": "< 1.0 ms"
+   },
+   {
+    "label": "GET p50",
+    "passed": true,
+    "actual": "0.031 ms",
+    "threshold": "< 0.5 ms"
+   },
+   {
+    "label": "GET rps",
+    "passed": true,
+    "actual": "26,254 req/s",
+    "threshold": "> 10,000 req/s"
+   }
+  ]
+ },
+ "2": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "GET rps at 1 clients",
+    "passed": true,
+    "actual": "23,346 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 10 clients",
+    "passed": true,
+    "actual": "114,863 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 50 clients",
+    "passed": true,
+    "actual": "140,607 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 100 clients",
+    "passed": true,
+    "actual": "141,965 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 500 clients",
+    "passed": true,
+    "actual": "127,259 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "rps increases from c=1 to c=50",
+    "passed": true,
+    "actual": "23,346 -> 140,607",
+    "threshold": "monotonic increase"
+   },
+   {
+    "label": "GET p99 recorded at 1 clients",
+    "passed": true,
+    "actual": "0.111 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "GET p99 recorded at 10 clients",
+    "passed": true,
+    "actual": "0.239 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "GET p99 recorded at 50 clients",
+    "passed": true,
+    "actual": "0.487 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "GET p99 recorded at 100 clients",
+    "passed": true,
+    "actual": "0.807 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "GET p99 recorded at 500 clients",
+    "passed": true,
+    "actual": "3.247 ms",
+    "threshold": "data present"
+   }
+  ]
+ },
+ "3": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "GET rps at 64B payload",
+    "passed": true,
+    "actual": "148,588 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 512B payload",
+    "passed": true,
+    "actual": "133,690 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 1024B payload",
+    "passed": true,
+    "actual": "118,765 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 10240B payload",
+    "passed": true,
+    "actual": "87,796 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "rps drops as payload grows",
+    "passed": true,
+    "actual": "148,588 -> 87,796",
+    "threshold": "decreasing"
+   }
+  ]
+ },
+ "4": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "rps at pipeline=1",
+    "passed": true,
+    "actual": "141,643 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "rps at pipeline=8",
+    "passed": true,
+    "actual": "1,000,000 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "rps at pipeline=16",
+    "passed": true,
+    "actual": "1,369,863 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "pipeline=16 faster than pipeline=1",
+    "passed": true,
+    "actual": "141,643 -> 1,369,863",
+    "threshold": "P16 > P1"
+   }
+  ]
+ },
+ "5": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "GET rps (single_key)",
+    "passed": true,
+    "actual": "138,889 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps (distributed_1M)",
+    "passed": true,
+    "actual": "127,065 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Comparison recorded (single-key was faster this run)",
+    "passed": true,
+    "actual": "single 138,889 vs dist 127,065",
+    "threshold": "informational"
+   }
+  ]
+ },
+ "6": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "GET rps at 1 threads",
+    "passed": true,
+    "actual": "139,353 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 4 threads",
+    "passed": true,
+    "actual": "142,694 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 8 threads",
+    "passed": true,
+    "actual": "102,480 req/s",
+    "threshold": "> 0"
+   }
+  ]
+ },
+ "7": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "KEYS * matched keys",
+    "passed": true,
+    "actual": "100,000 keys",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET p99 recorded",
+    "passed": true,
+    "actual": "0.863 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "GET p999 recorded",
+    "passed": true,
+    "actual": "48.479 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "GET p999 spike visible (>= 5 ms) \u2014 KEYS * blocking effect",
+    "passed": true,
+    "actual": "48.479 ms",
+    "threshold": ">= 5.0 ms"
+   },
+   {
+    "label": "SLOWLOG captured",
+    "passed": true,
+    "actual": "present",
+    "threshold": "non-empty"
+   }
+  ]
+ },
+ "8": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "LRANGE 50k elapsed recorded",
+    "passed": true,
+    "actual": "163.98 ms",
+    "threshold": "> 0 ms"
+   },
+   {
+    "label": "LRANGE 1k elapsed recorded",
+    "passed": true,
+    "actual": "140.87 ms",
+    "threshold": "> 0 ms"
+   },
+   {
+    "label": "SMEMBERS 50k elapsed recorded",
+    "passed": true,
+    "actual": "171.0 ms",
+    "threshold": "> 0 ms"
+   },
+   {
+    "label": "LRANGE 50k slower than LRANGE 1k",
+    "passed": true,
+    "actual": "163.98 ms vs 140.87 ms",
+    "threshold": "full > partial"
+   }
+  ]
+ },
+ "9": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "ops/sec recorded",
+    "passed": true,
+    "actual": "134,204",
+    "threshold": "> 0"
+   },
+   {
+    "label": "avg latency recorded",
+    "passed": true,
+    "actual": "25.25926 ms",
+    "threshold": "data present"
+   }
+  ]
+ },
+ "10": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "ops/sec recorded",
+    "passed": true,
+    "actual": "132,681",
+    "threshold": "> 0"
+   }
+  ]
+ },
+ "17": {
+  "passed": false,
+  "checks": [
+   {
+    "label": "SET p99 mean recorded",
+    "passed": true,
+    "actual": "0.439 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "SET p99 CV < 15% (STABLE)",
+    "passed": true,
+    "actual": "5.2%",
+    "threshold": "< 15%"
+   },
+   {
+    "label": "GET p99 mean recorded",
+    "passed": true,
+    "actual": "0.412 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "GET p99 CV < 15% (STABLE)",
+    "passed": false,
+    "actual": "18.6%",
+    "threshold": "< 15%"
+   }
+  ]
+ },
+ "18": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "HASH HSET p99 < 2.0 ms",
+    "passed": true,
+    "actual": "0.727 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "SORTED_SET ZADD p99 < 2.0 ms",
+    "passed": true,
+    "actual": "0.495 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "LIST LPUSH p99 < 2.0 ms",
+    "passed": true,
+    "actual": "0.439 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "INCR INCR p99 < 2.0 ms",
+    "passed": true,
+    "actual": "0.423 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "SORTED_SET ZPOPMIN p99 < 2.0 ms",
+    "passed": true,
+    "actual": "0.415 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "STRING SET p99 < 2.0 ms",
+    "passed": true,
+    "actual": "0.399 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "STRING GET p99 < 2.0 ms",
+    "passed": true,
+    "actual": "0.383 ms",
+    "threshold": "< 2.0 ms"
+   }
+  ]
+ },
+ "19": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "MST found (SLA met at some concurrency)",
+    "passed": true,
+    "actual": "143,781 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "MST >= 50,000 req/s",
+    "passed": true,
+    "actual": "143,781 req/s",
+    "threshold": ">= 50,000"
+   },
+   {
+    "label": "SLA threshold recorded",
+    "passed": true,
+    "actual": "5.0 ms",
+    "threshold": "data present"
+   },
+   {
+    "label": "SLA breach point identified",
+    "passed": true,
+    "actual": "no breach in tested range",
+    "threshold": "identified or none"
+   }
+  ]
+ },
+ "20": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "GET rps at 1KB payload",
+    "passed": true,
+    "actual": "130,548 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "bandwidth recorded at 1KB",
+    "passed": true,
+    "actual": "127.49 MB/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 4KB payload",
+    "passed": true,
+    "actual": "118,483 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "bandwidth recorded at 4KB",
+    "passed": true,
+    "actual": "462.83 MB/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 10KB payload",
+    "passed": true,
+    "actual": "99,404 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "bandwidth recorded at 10KB",
+    "passed": true,
+    "actual": "970.74 MB/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 50KB payload",
+    "passed": true,
+    "actual": "27,412 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "bandwidth recorded at 50KB",
+    "passed": true,
+    "actual": "1338.49 MB/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps at 100KB payload",
+    "passed": true,
+    "actual": "17,999 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "bandwidth recorded at 100KB",
+    "passed": true,
+    "actual": "1757.67 MB/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "throughput drops with larger payload",
+    "passed": true,
+    "actual": "130,548 -> 17,999",
+    "threshold": "decreasing"
+   }
+  ]
+ },
+ "21": {
+  "passed": false,
+  "checks": [
+   {
+    "label": "light_GET rps recorded",
+    "passed": true,
+    "actual": "17,142 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "light_GET cpu_sys/1k recorded",
+    "passed": true,
+    "actual": "0.013191",
+    "threshold": "data present"
+   },
+   {
+    "label": "light_SET rps recorded",
+    "passed": true,
+    "actual": "125,078 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "light_SET cpu_sys/1k recorded",
+    "passed": true,
+    "actual": "0.00428",
+    "threshold": "data present"
+   },
+   {
+    "label": "heavy_SET_10KB rps recorded",
+    "passed": true,
+    "actual": "131,752 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "heavy_SET_10KB cpu_sys/1k recorded",
+    "passed": true,
+    "actual": "0.0041",
+    "threshold": "data present"
+   },
+   {
+    "label": "heavy SET uses more cpu_sys/1k than light GET",
+    "passed": false,
+    "actual": "GET 0.013191 vs SET-10K 0.0041",
+    "threshold": "heavy > light"
+   }
+  ]
+ },
+ "22": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "Efficiency at 1 client ~100%",
+    "passed": true,
+    "actual": "100.0%",
+    "threshold": "95-105%"
+   },
+   {
+    "label": "Throughput recorded at 1 clients",
+    "passed": true,
+    "actual": "22,035 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput recorded at 2 clients",
+    "passed": true,
+    "actual": "41,175 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput recorded at 4 clients",
+    "passed": true,
+    "actual": "110,947 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput recorded at 8 clients",
+    "passed": true,
+    "actual": "133,571 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput recorded at 16 clients",
+    "passed": true,
+    "actual": "136,178 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput recorded at 32 clients",
+    "passed": true,
+    "actual": "147,565 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput recorded at 64 clients",
+    "passed": true,
+    "actual": "150,830 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput recorded at 128 clients",
+    "passed": true,
+    "actual": "153,531 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Throughput grows from c=1 to c=8",
+    "passed": true,
+    "actual": "22,035 -> 133,571 req/s",
+    "threshold": "increasing"
+   },
+   {
+    "label": "Peak throughput > 50,000 req/s",
+    "passed": true,
+    "actual": "153,531 req/s",
+    "threshold": "> 50,000"
+   },
+   {
+    "label": "Saturation visible (efficiency < 50% at high concurrency \u2014 expected)",
+    "passed": true,
+    "actual": "at 16 clients",
+    "threshold": "saturation expected"
+   }
+  ]
+ },
+ "23": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "Overall SLA verdict",
+    "passed": true,
+    "actual": "PASS",
+    "threshold": "PASS"
+   },
+   {
+    "label": "SET p95 < 2.0 ms",
+    "passed": true,
+    "actual": "0.359 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "SET p99 < 5.0 ms",
+    "passed": true,
+    "actual": "0.663 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "SET rps > 50,000",
+    "passed": true,
+    "actual": "143,781 req/s",
+    "threshold": ">= 50,000"
+   },
+   {
+    "label": "GET p95 < 2.0 ms",
+    "passed": true,
+    "actual": "0.343 ms",
+    "threshold": "< 2.0 ms"
+   },
+   {
+    "label": "GET p99 < 5.0 ms",
+    "passed": true,
+    "actual": "0.591 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "GET rps > 50,000",
+    "passed": true,
+    "actual": "129,450 req/s",
+    "threshold": ">= 50,000"
+   }
+  ]
+ },
+ "25": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "Baseline p99 at 10 connections < 5 ms",
+    "passed": true,
+    "actual": "0.183 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "p99 < 5 ms at 10 connections",
+    "passed": true,
+    "actual": "0.183 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "p99 < 5 ms at 50 connections",
+    "passed": true,
+    "actual": "0.487 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "p99 < 5 ms at 100 connections",
+    "passed": true,
+    "actual": "0.695 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "p99 < 5 ms at 250 connections",
+    "passed": true,
+    "actual": "2.191 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "p99 < 5 ms at 500 connections",
+    "passed": true,
+    "actual": "3.503 ms",
+    "threshold": "< 5.0 ms"
+   },
+   {
+    "label": "Growth factor at 50 connections (> 2x signals overhead)",
+    "passed": true,
+    "actual": "2.66x",
+    "threshold": "informational"
+   },
+   {
+    "label": "Growth factor at 100 connections (> 2x signals overhead)",
+    "passed": true,
+    "actual": "3.8x",
+    "threshold": "informational"
+   },
+   {
+    "label": "Growth factor at 250 connections (> 2x signals overhead)",
+    "passed": true,
+    "actual": "11.97x",
+    "threshold": "informational"
+   },
+   {
+    "label": "Growth factor at 500 connections (> 2x signals overhead)",
+    "passed": true,
+    "actual": "19.14x",
+    "threshold": "informational"
+   }
+  ]
+ },
+ "26": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "Expired keys delta recorded",
+    "passed": true,
+    "actual": "200,000",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Majority of seeded keys expired",
+    "passed": true,
+    "actual": "200,000 / 200,000",
+    "threshold": ">= 100,000 (50%)"
+   },
+   {
+    "label": "GET rps during expiry > 0",
+    "passed": true,
+    "actual": "147,016 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET p99 during expiry < 5 ms",
+    "passed": true,
+    "actual": "0.519 ms",
+    "threshold": "< 5.0 ms"
+   }
+  ]
+ },
+ "27": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "All keys found by SCAN",
+    "passed": true,
+    "actual": "100,000",
+    "threshold": ">= 100,000"
+   },
+   {
+    "label": "SCAN rate recorded",
+    "passed": true,
+    "actual": "50,191 keys/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET rps during SCAN > 0",
+    "passed": true,
+    "actual": "147,820 req/s",
+    "threshold": "> 0"
+   },
+   {
+    "label": "GET p99 during SCAN < 2 ms (no blocking spike)",
+    "passed": true,
+    "actual": "0.807 ms",
+    "threshold": "< 2.0 ms"
+   }
+  ]
+ },
+ "28": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "Messages published",
+    "passed": true,
+    "actual": "15,125",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Messages received",
+    "passed": true,
+    "actual": "15,125",
+    "threshold": "> 0"
+   },
+   {
+    "label": "Publish rate > 500 msg/s (Python single-thread floor)",
+    "passed": true,
+    "actual": "1,512/s",
+    "threshold": ">= 500"
+   },
+   {
+    "label": "Message loss < 1%",
+    "passed": true,
+    "actual": "0.0%",
+    "threshold": "< 1%"
+   }
+  ]
+ },
+ "29": {
+  "passed": true,
+  "checks": [
+   {
+    "label": "XADD rate > 10,000 msg/s",
+    "passed": true,
+    "actual": "116,774/s",
+    "threshold": ">= 10,000"
+   },
+   {
+    "label": "XREAD rate > 10,000 msg/s",
+    "passed": true,
+    "actual": "144,611/s",
+    "threshold": ">= 10,000"
+   },
+   {
+    "label": "All messages written to stream",
+    "passed": true,
+    "actual": "stream_length=100000",
+    "threshold": "= 100000"
+   }
+  ]
+ }
+}

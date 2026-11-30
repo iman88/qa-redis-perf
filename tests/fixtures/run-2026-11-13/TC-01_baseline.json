@@ -1,0 +1,32 @@
+[
+  {
+    "command": "SET",
+    "requests_total": 100000,
+    "duration_sec": 3.58,
+    "rps": 27909.57,
+    "clients": 1,
+    "payload_bytes": 3,
+    "pipeline": 1,
+    "avg_ms": 0.033,
+    "min_ms": 0.016,
+    "p50_ms": 0.031,
+    "p95_ms": 0.047,
+    "p99_ms": 0.095,
+    "p999_ms": 2.615
+  },
+  {
+    "command": "GET",
+    "requests_total": 100000,
+    "duration_sec": 3.81,
+    "rps": 26253.61,
+    "clients": 1,
+    "payload_bytes": 3,
+    "pipeline": 1,
+    "avg_ms": 0.035,
+    "min_ms": 0.016,
+    "p50_ms": 0.031,
+    "p95_ms": 0.055,
+    "p99_ms": 0.103,
+    "p999_ms": 5.519
+  }
+]
