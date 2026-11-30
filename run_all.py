@@ -45,6 +45,7 @@ from benchmark.results import (  # noqa: E402
     results_root,
     save_prometheus,
     save_result,
+    set_current_run,
     write_run_info,
 )
 
@@ -144,6 +145,7 @@ def main() -> int:
         parser.error(f"unknown TC number(s): {unknown}. See --list.")
 
     run_dir = new_run(args.save_as)
+    set_current_run(run_dir)
     print(f"Run folder: {run_dir}")
     info = {"id": run_dir.name, "start": time.time(), "end": None, "statuses": {}, "errors": {}}
     for n in selected:

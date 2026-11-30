@@ -25,6 +25,23 @@ from typing import Any
 from benchmark.runner import pop_run_log
 
 RUN_FILE = "run.json"
+_current_run: Path | None = None
+
+
+def set_current_run(path: Path) -> None:
+    """The run folder TCs write extra artefacts into (e.g. Locust's HTML report). Set by run_all.py."""
+    global _current_run
+    _current_run = path
+
+
+def current_run() -> Path:
+    """The current run folder; a fresh temporary folder when a TC runs outside run_all.py."""
+    global _current_run
+    if _current_run is None:
+        import tempfile
+
+        _current_run = Path(tempfile.mkdtemp(prefix="redis-perf-"))
+    return _current_run
 
 
 def results_root() -> Path:

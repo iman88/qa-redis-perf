@@ -1,3 +1,5 @@
+import csv
+import io
 import re
 from dataclasses import asdict, dataclass
 
@@ -123,3 +125,30 @@ def parse_memtier(raw: str) -> dict:
             metrics[f"{key}_p99_ms"] = float(m.group(6))
 
     return metrics
+
+
+def parse_locust_stats(text: str) -> list[dict]:
+    """Rows of a Locust ``<prefix>_stats.csv``: one per operation plus the "Aggregated" row.
+
+    Locust keeps response times in whole-millisecond buckets, so its percentiles are integers;
+    min, average and max are exact.
+    """
+    rows = []
+    for r in csv.DictReader(io.StringIO(text.strip())):
+        if not r.get("Name"):
+            continue
+        rows.append(
+            {
+                "name": r["Name"],
+                "requests": int(r["Request Count"]),
+                "failures": int(r["Failure Count"]),
+                "rps": round(float(r["Requests/s"]), 1),
+                "avg_ms": round(float(r["Average Response Time"]), 3),
+                "min_ms": round(float(r["Min Response Time"] or 0), 3),
+                "max_ms": round(float(r["Max Response Time"] or 0), 3),
+                "p50_ms": int(float(r["50%"])),
+                "p95_ms": int(float(r["95%"])),
+                "p99_ms": int(float(r["99%"])),
+            }
+        )
+    return rows

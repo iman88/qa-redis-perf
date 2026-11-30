@@ -26,7 +26,7 @@ Docker network is `docker_redis-net` (used by memtier to reach Redis directly �
 ## Run Tests
 
 ```bash
-python run_all.py                     # default set (python run_all.py --list shows which), ~7 min on a laptop
+python run_all.py                     # default set (python run_all.py --list shows which), ~10 min on a laptop
 python run_all.py --tc 1 2 5          # specific TCs
 python run_all.py --save-as baseline  # name the run folder instead of a timestamp
 python run_all.py --report            # rebuild the report of the latest run (--report <run> for a named one)
@@ -36,7 +36,9 @@ ruff check . && ruff format --check .
 
 Every run writes into its own folder `results/<timestamp|label>/` (never cleared): per-TC JSON, `_exec.json`
 (commands + raw output), `TC-NN_prom.json`, charts, `summary.csv`, `run.json` (statuses) and `report.html`.
-Exit code 1 if any TC fails. TC-11 and TC-24 are Locust-only: `--tc 11` prints the Locust command.
+Exit code 1 if any TC fails. TC-11 and TC-24 run Locust headless (`benchmark/locust_run.py`) and keep Locust's
+HTML report as `TC-NN_locust.html`; their first gate is the Locust process CPU (< 90% of one core), because a
+saturated client turns every latency into client queueing. On a laptop that limit is reached at ~20-50 users.
 
 ## Where things live
 
@@ -87,7 +89,7 @@ docker run -d --name redis-perf -p 6379:6379 \
 # TC-13 — docker/redis-rdb.conf;  TC-14 — run twice: redis-aof-always.conf, then redis-aof-everysec.conf
 ```
 
-Not in the default run: TC-11 and TC-24 (Locust), TC-12–14 (special config), TC-15 (1-hour soak),
+Not in the default run: TC-12–14 (special config), TC-15 (1-hour soak),
 TC-16 (needs Sentinel/Cluster).
 
 ## Environment Variables (.env)

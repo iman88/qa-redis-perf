@@ -19,7 +19,7 @@ pip install -r requirements.txt
 # 3. Configure connection (optional — defaults to localhost:6379)
 cp .env.example .env
 
-# 4. Run the default set (no special config required, ~7 min on a laptop)
+# 4. Run the default set (no special config required, ~10 min on a laptop)
 python run_all.py
 
 # 5. Run specific TCs
@@ -37,7 +37,10 @@ so a report never mixes results from different runs. The folder holds per-TC JSO
 raw output (`_exec.json`), Prometheus before/after snapshots (`_prom.json`), charts, `summary.csv`, `run.json`
 and a self-contained `report.html`. The exit code is 1 if any TC fails, so a run can gate a pipeline.
 
-The Locust-based TCs (TC-11, TC-24) run with Locust directly; `python run_all.py --tc 11` prints the command.
+TC-11 and TC-24 run Locust headless from the same command. Their card in the report links to Locust's own HTML
+report (charts over time), saved in the run folder as `TC-NN_locust.html`. The suite samples the Locust process CPU
+during the run: one Locust process uses one core, and once it is saturated extra users only queue inside the
+client. That run fails as a calibration error instead of reporting client queueing as Redis latency.
 
 ## Development
 
@@ -375,6 +378,6 @@ which credits the author:
 | memtier_benchmark | 2.6.1, pinned by digest in `benchmark/runner.py` | — | Before/after on 2026-11-13 vs the old `:latest`: TC-09 +25% req/s (p99 3.84 → 2.99 ms), TC-10 +26% (p99 4.26 → 3.02 ms). Always benchmark a new version before and after with `--save-as` and compare the two reports | Next quarterly update |
 | Redis server | `redis:7.2-alpine` | 7.2 supported until Dec 2029 (latest 7.2.17) | Pin the digest. Redis 8.x is current (8.10): benchmark it as a new, labelled baseline (`--save-as`), never as a silent swap | Plan |
 | Python | 3.11+ (local 3.15.2) | 3.11 until Oct 2027, 3.12 until Oct 2028 | Require 3.12+ in README and CLAUDE.md | Before Oct 2027 |
-| Python packages | redis-py 8.1.0, Locust 2.47.0, matplotlib 3.11.2, rich 15.0.0, python-dotenv 1.2.4; dev: pytest 9.2.0, ruff 0.17.6 | — | Bumped on 2026-11-13 so they install on Python 3.15; pandas removed 2026-11-30 (never imported); CI runs the unit tests on 3.11 and 3.13 | Next quarterly update |
+| Python packages | redis-py 8.1.0, Locust 2.47.0, psutil 7.2.2 (Locust CPU gate), matplotlib 3.11.2, rich 15.0.0, python-dotenv 1.2.4; dev: pytest 9.2.0, ruff 0.17.6 | — | Bumped on 2026-11-13 so they install on Python 3.15; pandas removed 2026-11-30 (never imported); CI runs the unit tests on 3.11 and 3.13 | Next quarterly update |
 | GitHub Actions | actions/checkout v7.0.1, actions/setup-python v7.1.0, pinned by commit SHA in `.github/workflows/ci.yml` | — | Move to new releases by SHA | Next quarterly update |
 | Known flaky checks | TC-17 (p99 CV < 15%) | — | On a laptop TC-17 fails most runs (CV 15.8-29.1%): load generator and Redis share the CPU. Give it a quiet machine or a looser limit. TC-21 was listed here too, but it was a test bug, not noise: its "light GET" read the 100 KB value TC-20 leaves in `key:__rand_int__`. Fixed 2026-11-30 (TC-21 resets the key first); it then passed 3 of 3 runs | Plan |

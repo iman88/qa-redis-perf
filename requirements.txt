@@ -1,5 +1,6 @@
 redis==8.1.0
 locust==2.47.0
+psutil==7.2.2
 matplotlib==3.11.2
 python-dotenv==1.2.4
 rich==15.0.0

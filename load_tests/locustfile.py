@@ -1,17 +1,12 @@
 """
-Locust load test scenarios for Redis.
+Locust user classes for the Locust test cases. run_all.py runs them headless (benchmark/locust_run.py) with the
+users and run time from each TC's PARAMS:
 
-Run all user classes (web UI):
+    WorkflowUser            TC-11  end-to-end workflow
+    ProductionWorkloadUser  TC-24  realistic mixed production workload
+
+To explore by hand with Locust's web UI:
     locust -f load_tests/locustfile.py
-
-TC-11 — End-to-end workflow (headless):
-    locust -f load_tests/locustfile.py WorkflowUser --headless -u 50 -r 10 --run-time 60s
-
-TC-10 — Hot key contention (headless):
-    locust -f load_tests/locustfile.py HotKeyUser --headless -u 100 -r 20 --run-time 60s
-
-TC-24 — Realistic production workload (headless):
-    locust -f load_tests/locustfile.py ProductionWorkloadUser --headless -u 100 -r 20 --run-time 120s
 """
 
 import os
@@ -82,24 +77,6 @@ class WorkflowUser(RedisUser):
             self._timed("2_rate_expire", self.r.expire, f"rate:{uid}", 60)
         self._timed("3_cache_write", self.r.setex, f"cache:{uid}", 300, f"result:{uid}")
         self._timed("4_event_publish", self.r.publish, "events:user", f"uid:{uid}")
-
-
-class HotKeyUser(RedisUser):
-    """
-    TC-10: Concentrated access on 2 hot keys — simulates hot-key contention.
-    """
-
-    wait_time = between(0.001, 0.01)
-    _HOT_KEYS = ["hot:key:1", "hot:key:2"]
-
-    @task(4)
-    def read_hot(self):
-        self._timed("hot_GET", self.r.get, random.choice(self._HOT_KEYS))
-
-    @task(1)
-    def write_hot(self):
-        key = random.choice(self._HOT_KEYS)
-        self._timed("hot_SET", self.r.set, key, f"v:{time.time()}", ex=300)
 
 
 class ProductionWorkloadUser(RedisUser):
