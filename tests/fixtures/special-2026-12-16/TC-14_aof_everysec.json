@@ -1,0 +1,22 @@
+{
+  "note": "Run this TC twice: once with redis-aof-always.conf and once with redis-aof-everysec.conf. Compare the saved JSON files.",
+  "current_appendfsync": "appendfsync\neverysec",
+  "current_appendonly": "appendonly\nyes",
+  "results": [
+    {
+      "command": "SET",
+      "requests_total": 200000,
+      "duration_sec": 1.02,
+      "rps": 196078.44,
+      "clients": 50,
+      "payload_bytes": 3,
+      "pipeline": 1,
+      "avg_ms": 0.139,
+      "min_ms": 0.048,
+      "p50_ms": 0.135,
+      "p95_ms": 0.191,
+      "p99_ms": 0.335,
+      "p999_ms": 0.863
+    }
+  ]
+}

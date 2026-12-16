@@ -35,4 +35,11 @@ def run() -> dict:
 
 
 def check(data) -> Checks:
-    return Checks()
+    c = Checks()
+    if not isinstance(data, dict):
+        return c
+    ops = data.get("ops_per_sec") or 0
+    c.add("Traffic ran for the whole soak (memtier Totals ops/sec)", ops > 0, f"{ops:,.0f} ops/s", "> 0")
+    p99 = data.get("p99_ms")
+    c.add("p99 over the soak recorded", p99 is not None, f"{p99} ms" if p99 is not None else "missing", "present")
+    return c

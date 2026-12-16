@@ -133,6 +133,8 @@ and `pytest`. Nothing else needs registering.
 
 Checks are either **hard gates** (a real condition, the TC fails when it is false) or **informational**
 (recorded with `passed=True` and threshold `informational`, for values that depend on the environment).
+A TC with no checks fails: nothing was verified. The special-config TCs (12-15) first check that the run
+really happened under their config (keys evicted, snapshot saved, AOF on), so a run on the wrong config fails.
 
 ---
 

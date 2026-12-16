@@ -81,6 +81,9 @@ def run_case(case: PerfCase, run_dir: Path) -> tuple[str, str | None]:
 
 def evaluate(case: PerfCase, data) -> str:
     checks = case.check(data)
+    if not checks:
+        print(f"[FAIL] {case.code} - no checks recorded, nothing was verified")
+        return "FAIL"
     if checks.passed:
         print(f"[PASS] {case.code}")
         return "PASS"

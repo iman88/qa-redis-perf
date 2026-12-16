@@ -2,8 +2,8 @@
 
 import time
 
-from benchmark.case import Checks, benchmark_command
-from benchmark.steps import BackgroundBench, redis_cli
+from benchmark.case import Checks, benchmark_command, find_cmd
+from benchmark.steps import BackgroundBench, info_value, redis_cli
 
 ID = 13
 NAME = "RDB Snapshot Latency Spike"
@@ -34,19 +34,54 @@ STAKEHOLDER = (
 
 
 def run() -> dict:
+    before = redis_cli("INFO", "persistence")
     traffic = BackgroundBench("TC-13-traffic", **PARAMS["traffic"]).start()
     time.sleep(PARAMS["bgsave_after_sec"])
     print("    Triggering BGSAVE during traffic...")
     bgsave = redis_cli("BGSAVE")
     rows = traffic.join()
+    after = redis_cli("INFO", "persistence")
+    for _ in range(60):  # let the snapshot finish, so its status is the one we read
+        if info_value(after, "rdb_bgsave_in_progress") != "1":
+            break
+        time.sleep(0.5)
+        after = redis_cli("INFO", "persistence")
     return {
         "note": "Restart Redis with docker/redis-rdb.conf. For live spike: run "
         "`docker exec redis-perf redis-cli --latency-history` in a parallel terminal.",
         "bgsave_response": bgsave.strip(),
-        "persistence_info": redis_cli("INFO", "persistence"),
+        "persistence_before": before,
+        "persistence_info": after,
         "traffic_results": rows,
     }
 
 
 def check(data) -> Checks:
-    return Checks()
+    c = Checks()
+    if not isinstance(data, dict):
+        return c
+    response = str(data.get("bgsave_response", ""))
+    c.add(
+        "BGSAVE started during traffic",
+        response.startswith("Background saving started"),
+        response or "none",
+        "Background saving started",
+    )
+    info = data.get("persistence_info") if isinstance(data.get("persistence_info"), str) else ""
+    status = info_value(info, "rdb_last_bgsave_status")
+    c.add("Snapshot finished ok", status == "ok", str(status), "ok")
+    before = data.get("persistence_before") if isinstance(data.get("persistence_before"), str) else ""
+    t0, t1 = info_value(before, "rdb_last_save_time"), info_value(info, "rdb_last_save_time")
+    c.add(
+        "A new snapshot was saved (rdb_last_save_time moved)",
+        bool(t0 and t1 and int(t1) > int(t0)),
+        f"{t0} -> {t1}",
+        "later than before",
+    )
+    for cmd in ("SET", "GET"):
+        row = find_cmd(data.get("traffic_results"), cmd)
+        rps = row.get("rps", 0) if row else 0
+        c.add(f"{cmd} rps during BGSAVE", rps > 0, f"{rps:,.0f} req/s", "> 0")
+        if row and row.get("p99_ms") is not None:
+            c.add(f"{cmd} p99 during BGSAVE recorded", True, f"{row['p99_ms']} ms", "informational")
+    return c

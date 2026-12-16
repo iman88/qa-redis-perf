@@ -1,7 +1,7 @@
 """TC-12 Eviction under maxmemory (needs docker/redis-eviction.conf)."""
 
-from benchmark.case import Checks, benchmark_command
-from benchmark.steps import bench, redis_cli
+from benchmark.case import Checks, benchmark_command, find_cmd
+from benchmark.steps import bench, info_value, redis_cli
 
 ID = 12
 NAME = "Eviction Under maxmemory"
@@ -38,5 +38,22 @@ def run() -> dict:
     }
 
 
+def _evicted(info) -> int | None:
+    value = info_value(info, "evicted_keys") if isinstance(info, str) else None
+    return int(value) if value is not None else None
+
+
 def check(data) -> Checks:
-    return Checks()
+    c = Checks()
+    if not isinstance(data, dict):
+        return c
+    before, after = _evicted(data.get("info_before")), _evicted(data.get("info_after"))
+    delta = after - before if before is not None and after is not None else None
+    # Proves the run happened under eviction: with the base config (noeviction) SETs fail with OOM instead.
+    c.add("Keys were evicted (evicted_keys rose)", bool(delta), f"{delta}" if delta is not None else "not read", "> 0")
+    s = find_cmd(data.get("benchmark_results"), "SET")
+    rps = s.get("rps", 0) if s else 0
+    c.add("SET rps under eviction", rps > 0, f"{rps:,.0f} req/s", "> 0")
+    if s and s.get("p99_ms") is not None:
+        c.add("SET p99 under eviction recorded", True, f"{s['p99_ms']} ms", "informational")
+    return c

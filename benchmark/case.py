@@ -72,7 +72,8 @@ class Checks(list):
 
     @property
     def passed(self) -> bool:
-        return all(c["passed"] for c in self)
+        """True when every check passed. No checks at all is a FAIL: nothing was verified."""
+        return bool(self) and all(c["passed"] for c in self)
 
 
 @dataclass(frozen=True)

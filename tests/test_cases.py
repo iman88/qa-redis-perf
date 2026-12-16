@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from benchmark.case import CATEGORIES, load_cases
+from benchmark.case import CATEGORIES, find_cmd, load_cases
 from benchmark.parser import parse_locust_stats
 from benchmark.results import load_all_results
-from tests.conftest import RUN_2026_11_13, raw
+from tests.conftest import FIXTURES, RUN_2026_11_13, raw
 
 RESULTS = load_all_results(RUN_2026_11_13)
 ALL_IDS = list(load_cases())
@@ -159,6 +159,19 @@ def test_tc08_server_time_gates_fail_when_the_data_breaks_them(cases, op, field,
     assert label in failing
 
 
+def test_tc08_server_time_is_the_slowlog_duration_of_the_exact_command_in_ms():
+    from benchmark.cases.tc08_large_structures import _server_ms
+
+    slowlog = [
+        {"command": b"LRANGE big 0 -1", "duration": 2_500},  # SLOWLOG reports microseconds
+        {"command": "LRANGE big 0 999", "duration": 400},
+    ]
+
+    assert _server_ms(slowlog, ["LRANGE", "big", "0", "999"]) == 0.4
+    assert _server_ms(slowlog, ["LRANGE", "big", "0", "-1"]) == 2.5
+    assert _server_ms(slowlog, ["LRANGE", "big", "0", "10"]) is None
+
+
 def _locust_data() -> dict:
     rows = parse_locust_stats(raw("locust_stats.csv"))
     return {
@@ -208,3 +221,81 @@ def test_informational_checks_never_fail(cases):
         for c in cases[n].check(data):
             if c["threshold"] == "informational":
                 assert c["passed"], f"TC-{n:02d} {c['label']}"
+
+
+# ---------------------------------------------------------------------------
+# Special-config cases (TC-12..15): not in the default run. TC-12..14 use real runs from 2026-12-16, each on its
+# own config file; TC-15 (1-hour soak) has no saved run, so its data is synthetic, shaped like parse_memtier().
+# Each hard gate must fail when its data breaks it.
+
+SPECIAL = FIXTURES / "special-2026-12-16"
+
+
+def _fixture(name: str) -> dict:
+    return json.loads((SPECIAL / name).read_text(encoding="utf-8"))
+
+
+SPECIAL_HEALTHY = {
+    12: _fixture("TC-12_eviction.json"),
+    13: _fixture("TC-13_rdb_snapshot.json"),
+    14: _fixture("TC-14_aof_everysec.json"),
+    15: {"ops_per_sec": 95_000.0, "p99_ms": 1.4},
+}
+
+
+def test_tc14_always_run_passes_and_is_slower_than_everysec(cases):
+    always = _fixture("TC-14_aof_always.json")
+
+    assert cases[14].check(always).passed
+    assert find_cmd(always["results"], "SET")["rps"] < find_cmd(SPECIAL_HEALTHY[14]["results"], "SET")["rps"]
+
+
+@pytest.mark.parametrize("n", sorted(SPECIAL_HEALTHY))
+def test_special_config_case_passes_on_a_healthy_run(cases, n):
+    checks = cases[n].check(SPECIAL_HEALTHY[n])
+
+    assert checks.passed, [c for c in checks if not c["passed"]]
+
+
+@pytest.mark.parametrize(
+    "n, field, value, label",
+    [
+        (12, "info_after", "evicted_keys:0\r\n", "Keys were evicted (evicted_keys rose)"),  # base config: noeviction
+        (12, "benchmark_results", [], "SET rps under eviction"),
+        (13, "bgsave_response", "ERR Background save already in progress", "BGSAVE started during traffic"),
+        (13, "persistence_info", "rdb_last_save_time:1765870012\r\nrdb_last_bgsave_status:err\r\n", "Snapshot finished ok"),
+        (
+            13,
+            "persistence_info",
+            "rdb_last_save_time:1765870000\r\nrdb_last_bgsave_status:ok\r\n",
+            "A new snapshot was saved (rdb_last_save_time moved)",
+        ),
+        (13, "traffic_results", [], "GET rps during BGSAVE"),
+        (14, "current_appendonly", "appendonly\nno", "AOF is on (appendonly yes)"),  # base config
+        (14, "current_appendfsync", "appendfsync\nno", "appendfsync is one of the compared modes"),
+        (14, "results", [], "SET rps (everysec)"),
+        (15, "ops_per_sec", 0.0, "Traffic ran for the whole soak (memtier Totals ops/sec)"),
+        (15, "p99_ms", None, "p99 over the soak recorded"),
+    ],
+)
+def test_special_config_gates_fail_when_the_data_breaks_them(cases, n, field, value, label):
+    data = copy.deepcopy(SPECIAL_HEALTHY[n])
+    data[field] = value
+
+    checks = cases[n].check(data)
+
+    assert label in [c["label"] for c in checks if not c["passed"]]
+    assert not checks.passed
+
+
+def test_every_case_with_a_check_has_at_least_one_gate(cases):
+    """No case may report PASS by checking nothing, on the saved run plus the special-config data."""
+    healthy = {**RESULTS, **SPECIAL_HEALTHY}
+    empty = [n for n, data in sorted(healthy.items()) if not list(cases[n].check(data))]
+    assert empty == [], "these cases would verify nothing; each run must be gated (or skipped)"
+
+
+def test_a_verdict_over_zero_checks_is_a_fail():
+    from benchmark.case import Checks
+
+    assert not Checks().passed

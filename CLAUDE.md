@@ -64,7 +64,8 @@ saturated client turns every latency into client queueing. On a laptop that limi
   "light GET" a 100 KB read until TC-21 reset the key itself. Seed or reset the keys a TC reads.
 - **`check(data)` is pure**: no I/O, only the data `run()` returned. Hard gates use a real condition;
   informational checks pass `True` with threshold `"informational"` (environment-dependent values).
-- **Prove each gate can fail**: add a breakage to `BREAKAGES` in `tests/test_cases.py` for every new hard gate.
+- **Prove each gate can fail**: add a breakage to `BREAKAGES` in `tests/test_cases.py` for every new hard gate
+  (special-config TCs 12-15: `SPECIAL_HEALTHY` plus the special-config breakage list). A TC with no checks fails.
 - **Threshold changes are deliberate**: `golden_checks.json` holds the verdicts of the 2026-11-13 run; if a
   threshold changes on purpose, regenerate it and say why in the commit.
 - After adding or changing a TC: `python -m analysis.catalogue` (regenerates `docs/test-cases.md`), then `pytest`.
