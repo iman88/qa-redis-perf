@@ -12,6 +12,8 @@ The README section "🔄 Maintenance & planned updates" is the checklist. Work t
    - Docker images: the Docker Hub tags of redis, redis_exporter, prometheus, grafana and memtier_benchmark;
      after `docker pull`, take the digest from `docker image inspect`.
    - Python and Redis support dates: https://endoflife.date/api/python.json and .../redis.json.
+   - Known vulnerabilities: `uvx pip-audit -r requirements.txt -r requirements-dev.txt` (no install needed).
+     A finding is its own ⚠️ row.
 2. **Apply one update at a time**, each as its own change:
    - change the pin, `pip install -r requirements.txt`, then `docker compose -f docker/docker-compose.yml up -d`
      and `python run_all.py`. TC-21 cpu_overhead can fail under host load; rerun that TC alone to confirm.
