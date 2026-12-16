@@ -363,6 +363,65 @@ def test_run_all_reports_fail_for_a_case_that_records_no_checks(cases, capsys):
     assert "no checks recorded" in capsys.readouterr().out
 
 
+@pytest.fixture
+def fake_redis_env(monkeypatch):
+    """Non-default connection settings, a recorded subprocess.run and a private run log."""
+    import subprocess
+
+    from benchmark import runner
+
+    seen = []
+    monkeypatch.setattr(runner, "REDIS_HOST", "redis.example")
+    monkeypatch.setattr(runner, "REDIS_PORT", 6390)
+    monkeypatch.setattr(runner, "REDIS_PASSWORD", "s3cret-Pw")
+    monkeypatch.setattr(runner, "REDIS_CONTAINER", "rc")
+    monkeypatch.setattr(runner, "_run_log", [])
+    monkeypatch.setattr(
+        runner.subprocess, "run", lambda cmd, **k: seen.append(cmd) or subprocess.CompletedProcess(cmd, 0, "", "")
+    )
+    return runner, seen
+
+
+def test_redis_cli_reaches_the_same_server_as_redis_benchmark(fake_redis_env):
+    """redis-cli used to ignore REDIS_HOST/REDIS_PORT, so it could read INFO from another server than the one
+    redis-benchmark loaded."""
+    runner, seen = fake_redis_env
+
+    runner.redis_cli("INFO", "stats")
+    runner.run_in_container(runner.BenchmarkConfig(test_id="x", commands=["set"]))
+
+    cli, bench = seen
+    assert cli == [
+        "docker",
+        "exec",
+        "rc",
+        "redis-cli",
+        "-h",
+        "redis.example",
+        "-p",
+        "6390",
+        "-a",
+        "s3cret-Pw",
+        "--no-auth-warning",
+        "INFO",
+        "stats",
+    ]
+    assert bench[:3] == ["docker", "exec", "rc"]
+    assert bench[bench.index("-h") + 1 : bench.index("-h") + 4] == ["redis.example", "-p", "6390"]
+
+
+def test_the_password_never_reaches_the_run_log(fake_redis_env):
+    runner, _ = fake_redis_env
+
+    runner.redis_cli("PING")
+    runner.run_in_container(runner.BenchmarkConfig(test_id="x", commands=["set"]))
+    runner.run_memtier("y", ["--test-time=1"])
+    logged = " ".join(entry["command"] for entry in runner.pop_run_log())
+
+    assert "s3cret-Pw" not in logged
+    assert logged.count("***") == 3
+
+
 def test_a_redis_benchmark_error_exit_fails_the_run(monkeypatch):
     """Refused writes can't pass as rps: on Redis 7.2 redis-benchmark exits non-zero at the first OOM reply
     (live canary 2026-12-16: maxmemory 1mb, noeviction), and the runner must turn that into an error."""

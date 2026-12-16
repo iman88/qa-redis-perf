@@ -32,6 +32,11 @@ class BenchmarkConfig:
 _run_log: list[dict] = []
 
 
+def _shown(cmd: list[str]) -> str:
+    """The command as logged and shown in the report: the Redis password replaced by ***."""
+    return " ".join("***" if REDIS_PASSWORD and part == REDIS_PASSWORD else part for part in cmd)
+
+
 def pop_run_log() -> list[dict]:
     """Return accumulated execution log and clear it."""
     entries = list(_run_log)
@@ -67,7 +72,7 @@ def run_in_container(cfg: BenchmarkConfig) -> str:
     args += cfg.extra_args
 
     cmd = ["docker", "exec", REDIS_CONTAINER, *args]
-    cmd_str = " ".join(cmd)
+    cmd_str = _shown(cmd)
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     if result.returncode != 0:
         raise RuntimeError(f"[{cfg.test_id}] redis-benchmark failed:\n{result.stderr}")
@@ -95,7 +100,7 @@ def run_memtier(test_id: str, extra_args: list[str]) -> str:
     if REDIS_PASSWORD:
         cmd += ["-a", REDIS_PASSWORD]
     cmd += extra_args
-    cmd_str = " ".join(cmd)
+    cmd_str = _shown(cmd)
 
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
     output = result.stdout + ("\n" + result.stderr if result.stderr.strip() else "")
@@ -104,12 +109,12 @@ def run_memtier(test_id: str, extra_args: list[str]) -> str:
 
 
 def redis_cli(*args: str) -> str:
-    """Run redis-cli inside the Redis container."""
-    cmd = ["docker", "exec", REDIS_CONTAINER, "redis-cli"]
+    """Run redis-cli inside the Redis container, against the same host and port as redis-benchmark."""
+    cmd = ["docker", "exec", REDIS_CONTAINER, "redis-cli", "-h", REDIS_HOST, "-p", str(REDIS_PORT)]
     if REDIS_PASSWORD:
         cmd += ["-a", REDIS_PASSWORD, "--no-auth-warning"]
     cmd += list(args)
-    cmd_str = " ".join(cmd)
+    cmd_str = _shown(cmd)
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     _run_log.append({"step": "redis-cli " + " ".join(args[:2]), "command": cmd_str, "output": result.stdout})
     return result.stdout
