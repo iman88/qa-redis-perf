@@ -1,38 +1,39 @@
 {
   "note": "Restart Redis with docker/redis-rdb.conf. For live spike: run `docker exec redis-perf redis-cli --latency-history` in a parallel terminal.",
+  "current_save": "save\n900 1 300 10 60 10000",
   "bgsave_response": "Background saving started",
-  "persistence_before": "# Persistence\nloading:0\nasync_loading:0\ncurrent_cow_peak:0\ncurrent_cow_size:0\ncurrent_cow_size_age:0\ncurrent_fork_perc:0.00\ncurrent_save_keys_processed:0\ncurrent_save_keys_total:0\nrdb_changes_since_last_save:0\nrdb_bgsave_in_progress:0\nrdb_last_save_time:1797404335\nrdb_last_bgsave_status:ok\nrdb_last_bgsave_time_sec:-1\nrdb_current_bgsave_time_sec:-1\nrdb_saves:0\nrdb_last_cow_size:0\nrdb_last_load_keys_expired:0\nrdb_last_load_keys_loaded:0\naof_enabled:0\naof_rewrite_in_progress:0\naof_rewrite_scheduled:0\naof_last_rewrite_time_sec:-1\naof_current_rewrite_time_sec:-1\naof_last_bgrewrite_status:ok\naof_rewrites:0\naof_rewrites_consecutive_failures:0\naof_last_write_status:ok\naof_last_cow_size:0\nmodule_fork_in_progress:0\nmodule_fork_last_cow_size:0\n",
-  "persistence_info": "# Persistence\nloading:0\nasync_loading:0\ncurrent_cow_peak:0\ncurrent_cow_size:0\ncurrent_cow_size_age:0\ncurrent_fork_perc:0.00\ncurrent_save_keys_processed:0\ncurrent_save_keys_total:0\nrdb_changes_since_last_save:151437\nrdb_bgsave_in_progress:0\nrdb_last_save_time:1797404379\nrdb_last_bgsave_status:ok\nrdb_last_bgsave_time_sec:0\nrdb_current_bgsave_time_sec:-1\nrdb_saves:1\nrdb_last_cow_size:8368128\nrdb_last_load_keys_expired:0\nrdb_last_load_keys_loaded:0\naof_enabled:0\naof_rewrite_in_progress:0\naof_rewrite_scheduled:0\naof_last_rewrite_time_sec:-1\naof_current_rewrite_time_sec:-1\naof_last_bgrewrite_status:ok\naof_rewrites:0\naof_rewrites_consecutive_failures:0\naof_last_write_status:ok\naof_last_cow_size:0\nmodule_fork_in_progress:0\nmodule_fork_last_cow_size:0\n",
+  "persistence_before": "# Persistence\nloading:0\nasync_loading:0\ncurrent_cow_peak:0\ncurrent_cow_size:0\ncurrent_cow_size_age:0\ncurrent_fork_perc:0.00\ncurrent_save_keys_processed:0\ncurrent_save_keys_total:0\nrdb_changes_since_last_save:0\nrdb_bgsave_in_progress:0\nrdb_last_save_time:1797408888\nrdb_last_bgsave_status:ok\nrdb_last_bgsave_time_sec:-1\nrdb_current_bgsave_time_sec:-1\nrdb_saves:0\nrdb_last_cow_size:0\nrdb_last_load_keys_expired:0\nrdb_last_load_keys_loaded:0\naof_enabled:0\naof_rewrite_in_progress:0\naof_rewrite_scheduled:0\naof_last_rewrite_time_sec:-1\naof_current_rewrite_time_sec:-1\naof_last_bgrewrite_status:ok\naof_rewrites:0\naof_rewrites_consecutive_failures:0\naof_last_write_status:ok\naof_last_cow_size:0\nmodule_fork_in_progress:0\nmodule_fork_last_cow_size:0\n",
+  "persistence_info": "# Persistence\nloading:0\nasync_loading:0\ncurrent_cow_peak:0\ncurrent_cow_size:0\ncurrent_cow_size_age:0\ncurrent_fork_perc:0.00\ncurrent_save_keys_processed:0\ncurrent_save_keys_total:0\nrdb_changes_since_last_save:145313\nrdb_bgsave_in_progress:0\nrdb_last_save_time:1797408932\nrdb_last_bgsave_status:ok\nrdb_last_bgsave_time_sec:1\nrdb_current_bgsave_time_sec:-1\nrdb_saves:1\nrdb_last_cow_size:8085504\nrdb_last_load_keys_expired:0\nrdb_last_load_keys_loaded:0\naof_enabled:0\naof_rewrite_in_progress:0\naof_rewrite_scheduled:0\naof_last_rewrite_time_sec:-1\naof_current_rewrite_time_sec:-1\naof_last_bgrewrite_status:ok\naof_rewrites:0\naof_rewrites_consecutive_failures:0\naof_last_write_status:ok\naof_last_cow_size:0\nmodule_fork_in_progress:0\nmodule_fork_last_cow_size:0\n",
   "traffic_results": [
     {
       "command": "SET",
       "requests_total": 500000,
-      "duration_sec": 2.89,
-      "rps": 173130.19,
+      "duration_sec": 2.83,
+      "rps": 176991.14,
       "clients": 50,
       "payload_bytes": 3,
       "pipeline": 1,
-      "avg_ms": 0.153,
+      "avg_ms": 0.152,
       "min_ms": 0.04,
-      "p50_ms": 0.151,
-      "p95_ms": 0.191,
-      "p99_ms": 0.359,
-      "p999_ms": 1.703
+      "p50_ms": 0.143,
+      "p95_ms": 0.207,
+      "p99_ms": 0.399,
+      "p999_ms": 1.463
     },
     {
       "command": "GET",
       "requests_total": 500000,
-      "duration_sec": 2.91,
-      "rps": 171998.62,
+      "duration_sec": 2.83,
+      "rps": 176928.52,
       "clients": 50,
       "payload_bytes": 3,
       "pipeline": 1,
       "avg_ms": 0.152,
       "min_ms": 0.048,
       "p50_ms": 0.151,
-      "p95_ms": 0.183,
-      "p99_ms": 0.319,
-      "p999_ms": 2.367
+      "p95_ms": 0.199,
+      "p99_ms": 0.367,
+      "p999_ms": 0.935
     }
   ]
 }

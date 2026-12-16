@@ -133,8 +133,10 @@ and `pytest`. Nothing else needs registering.
 
 Checks are either **hard gates** (a real condition, the TC fails when it is false) or **informational**
 (recorded with `passed=True` and threshold `informational`, for values that depend on the environment).
-A TC with no checks fails: nothing was verified. The special-config TCs (12-15) first check that the run
-really happened under their config (keys evicted, snapshot saved, AOF on), so a run on the wrong config fails.
+A TC with no checks fails: nothing was verified, and each TC needs at least one hard gate. The special-config TCs
+(12-15) first check that the run really happened under their config (keys evicted, save rules on, AOF on), so a run
+on the wrong config fails. Real canary runs on `redis-base.conf` are kept as fixtures and must fail on that gate.
+A refused write can't pass as throughput: redis-benchmark exits at the first OOM reply and the run fails.
 
 ---
 

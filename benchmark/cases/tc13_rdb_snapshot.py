@@ -2,7 +2,7 @@
 
 import time
 
-from benchmark.case import Checks, benchmark_command, find_cmd
+from benchmark.case import Checks, benchmark_command, config_value, find_cmd
 from benchmark.steps import BackgroundBench, info_value, redis_cli
 
 ID = 13
@@ -56,6 +56,7 @@ def run() -> dict:
     return {
         "note": "Restart Redis with docker/redis-rdb.conf. For live spike: run "
         "`docker exec redis-perf redis-cli --latency-history` in a parallel terminal.",
+        "current_save": redis_cli("CONFIG", "GET", "save").strip(),
         "bgsave_response": bgsave.strip(),
         "persistence_before": before,
         "persistence_info": after,
@@ -67,6 +68,10 @@ def check(data) -> Checks:
     c = Checks()
     if not isinstance(data, dict):
         return c
+    # A manual BGSAVE works on any config, so only the save rules prove this ran on redis-rdb.conf (base: save "").
+    save = config_value(data.get("current_save"))
+    shown = save or ("empty" if save == "" else "not read")
+    c.add("RDB save rules are on (CONFIG GET save not empty)", bool(save), shown, "not empty")
     response = str(data.get("bgsave_response", ""))
     c.add(
         "BGSAVE started during traffic",

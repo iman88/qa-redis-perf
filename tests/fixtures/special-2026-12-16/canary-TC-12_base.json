@@ -1,0 +1,22 @@
+{
+  "note": "Restart Redis with docker/redis-eviction.conf before this TC. Check evicted_keys delta.",
+  "benchmark_results": [
+    {
+      "command": "SET",
+      "requests_total": 500000,
+      "duration_sec": 2.65,
+      "rps": 188821.75,
+      "clients": 50,
+      "payload_bytes": 512,
+      "pipeline": 1,
+      "avg_ms": 0.152,
+      "min_ms": 0.048,
+      "p50_ms": 0.143,
+      "p95_ms": 0.247,
+      "p99_ms": 0.415,
+      "p999_ms": 2.399
+    }
+  ],
+  "info_before": "# Stats\ntotal_connections_received:4\ntotal_commands_processed:3\ninstantaneous_ops_per_sec:0\ntotal_net_input_bytes:129\ntotal_net_output_bytes:80\ntotal_net_repl_input_bytes:0\ntotal_net_repl_output_bytes:0\ninstantaneous_input_kbps:0.00\ninstantaneous_output_kbps:0.00\ninstantaneous_input_repl_kbps:0.00\ninstantaneous_output_repl_kbps:0.00\nrejected_connections:0\nsync_full:0\nsync_partial_ok:0\nsync_partial_err:0\nexpired_keys:0\nexpired_stale_perc:0.00\nexpired_time_cap_reached_count:0\nexpire_cycle_cpu_milliseconds:0\nevicted_keys:0\nevicted_clients:0\ntotal_eviction_exceeded_time:0\ncurrent_eviction_exceeded_time:0\nkeyspace_hits:0\nkeyspace_misses:0\npubsub_channels:0\npubsub_patterns:0\npubsubshard_channels:0\nlatest_fork_usec:0\ntotal_forks:0\nmigrate_cached_sockets:0\nslave_expires_tracked_keys:0\nactive_defrag_hits:0\nactive_defrag_misses:0\nactive_defrag_key_hits:0\nactive_defrag_key_misses:0\ntotal_active_defrag_time:0\ncurrent_active_defrag_time:0\ntracking_total_keys:0\ntracking_total_items:0\ntracking_total_prefixes:0\nunexpected_error_replies:0\ntotal_error_replies:0\ndump_payload_sanitizations:0\ntotal_reads_processed:7\ntotal_writes_processed:3\nio_threaded_reads_processed:0\nio_threaded_writes_processed:0\nreply_buffer_shrinks:0\nreply_buffer_expands:0\neventloop_cycles:423\neventloop_duration_sum:65874\neventloop_duration_cmd_sum:300\ninstantaneous_eventloop_cycles_per_sec:9\ninstantaneous_eventloop_duration_usec:162\nacl_access_denied_auth:0\nacl_access_denied_cmd:0\nacl_access_denied_key:0\nacl_access_denied_channel:0\n",
+  "info_after": "# Stats\ntotal_connections_received:56\ntotal_commands_processed:500006\ninstantaneous_ops_per_sec:188702\ntotal_net_input_bytes:278000231\ntotal_net_output_bytes:2501708\ntotal_net_repl_input_bytes:0\ntotal_net_repl_output_bytes:0\ninstantaneous_input_kbps:102459.71\ninstantaneous_output_kbps:921.41\ninstantaneous_input_repl_kbps:0.00\ninstantaneous_output_repl_kbps:0.00\nrejected_connections:0\nsync_full:0\nsync_partial_ok:0\nsync_partial_err:0\nexpired_keys:0\nexpired_stale_perc:0.00\nexpired_time_cap_reached_count:0\nexpire_cycle_cpu_milliseconds:0\nevicted_keys:0\nevicted_clients:0\ntotal_eviction_exceeded_time:0\ncurrent_eviction_exceeded_time:0\nkeyspace_hits:0\nkeyspace_misses:0\npubsub_channels:0\npubsub_patterns:0\npubsubshard_channels:0\nlatest_fork_usec:0\ntotal_forks:0\nmigrate_cached_sockets:0\nslave_expires_tracked_keys:0\nactive_defrag_hits:0\nactive_defrag_misses:0\nactive_defrag_key_hits:0\nactive_defrag_key_misses:0\ntotal_active_defrag_time:0\ncurrent_active_defrag_time:0\ntracking_total_keys:0\ntracking_total_items:0\ntracking_total_prefixes:0\nunexpected_error_replies:0\ntotal_error_replies:0\ndump_payload_sanitizations:0\ntotal_reads_processed:500061\ntotal_writes_processed:500005\nio_threaded_reads_processed:0\nio_threaded_writes_processed:0\nreply_buffer_shrinks:50\nreply_buffer_expands:0\neventloop_cycles:200492\neventloop_duration_sum:2185041\neventloop_duration_cmd_sum:370002\ninstantaneous_eventloop_cycles_per_sec:77416\ninstantaneous_eventloop_duration_usec:10\nacl_access_denied_auth:0\nacl_access_denied_cmd:0\nacl_access_denied_key:0\nacl_access_denied_channel:0\n"
+}

@@ -6,17 +6,17 @@
     {
       "command": "SET",
       "requests_total": 200000,
-      "duration_sec": 49.99,
-      "rps": 4001.2,
+      "duration_sec": 41.65,
+      "rps": 4802.27,
       "clients": 50,
       "payload_bytes": 3,
       "pipeline": 1,
-      "avg_ms": 12.363,
-      "min_ms": 3.104,
-      "p50_ms": 12.991,
-      "p95_ms": 15.015,
-      "p99_ms": 16.079,
-      "p999_ms": 52.639
+      "avg_ms": 10.314,
+      "min_ms": 4.112,
+      "p50_ms": 10.223,
+      "p95_ms": 13.015,
+      "p99_ms": 14.447,
+      "p999_ms": 29.183
     }
   ]
 }

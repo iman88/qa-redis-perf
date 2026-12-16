@@ -49,7 +49,7 @@ def check(data) -> Checks:
         return c
     before, after = _evicted(data.get("info_before")), _evicted(data.get("info_after"))
     delta = after - before if before is not None and after is not None else None
-    # Proves the run happened under eviction: with the base config (noeviction) SETs fail with OOM instead.
+    # Proves the run happened under eviction: on the base config (256 MB, noeviction) nothing is evicted.
     c.add(
         "Keys were evicted (evicted_keys rose)",
         delta is not None and delta > 0,
@@ -58,6 +58,7 @@ def check(data) -> Checks:
     )
     s = find_cmd(data.get("benchmark_results"), "SET")
     rps = s.get("rps", 0) if s else 0
+    # Refused writes can't hide in rps: redis-benchmark exits non-zero on the first OOM reply and the run fails.
     c.add("SET rps under eviction", rps > 0, f"{rps:,.0f} req/s", "> 0")
     if s and s.get("p99_ms") is not None:
         c.add("SET p99 under eviction recorded", True, f"{s['p99_ms']} ms", "informational")

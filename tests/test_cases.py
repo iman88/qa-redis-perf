@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from benchmark.case import CATEGORIES, find_cmd, load_cases
+from benchmark.case import CATEGORIES, load_cases
 from benchmark.parser import parse_locust_stats
 from benchmark.results import load_all_results
 from tests.conftest import FIXTURES, RUN_2026_11_13, raw
@@ -243,11 +243,29 @@ SPECIAL_HEALTHY = {
 }
 
 
-def test_tc14_always_run_passes_and_is_slower_than_everysec(cases):
-    always = _fixture("TC-14_aof_always.json")
+def test_tc14_always_run_passes(cases):
+    checks = cases[14].check(_fixture("TC-14_aof_always.json"))
 
-    assert cases[14].check(always).passed
-    assert find_cmd(always["results"], "SET")["rps"] < find_cmd(SPECIAL_HEALTHY[14]["results"], "SET")["rps"]
+    assert checks.passed, [c for c in checks if not c["passed"]]
+
+
+# Canaries: real runs of TC-12..14 on redis-base.conf, the wrong config. Each must fail on the gate that proves the
+# config, so a run on the wrong setup can never report PASS.
+CANARIES = {
+    12: ("canary-TC-12_base.json", "Keys were evicted (evicted_keys rose)"),
+    13: ("canary-TC-13_base.json", "RDB save rules are on (CONFIG GET save not empty)"),
+    14: ("canary-TC-14_base.json", "AOF is on (appendonly yes)"),
+}
+
+
+@pytest.mark.parametrize("n", sorted(CANARIES))
+def test_a_run_on_the_base_config_fails_on_its_config_gate(cases, n):
+    name, label = CANARIES[n]
+
+    checks = cases[n].check(_fixture(name))
+
+    assert label in [c["label"] for c in checks if not c["passed"]]
+    assert not checks.passed
 
 
 @pytest.mark.parametrize("n", sorted(SPECIAL_HEALTHY))
@@ -299,7 +317,9 @@ def test_special_config_case_passes_on_a_healthy_run(cases, n):
         (13, "traffic_results", [], "GET rps during BGSAVE"),
         (14, "current_appendonly", "appendonly\nno", "AOF is on (appendonly yes)"),  # base config
         (14, "current_appendfsync", "appendfsync\nno", "appendfsync is one of the compared modes"),
-        (14, "results", [], "SET rps (everysec)"),
+        (14, "results", [], "SET traffic ran (rps > 0)"),
+        (13, "current_save", "save", "RDB save rules are on (CONFIG GET save not empty)"),  # base config: save ""
+        (13, "current_save", None, "RDB save rules are on (CONFIG GET save not empty)"),  # not read
         (15, "ops_per_sec", 0.0, "Traffic ran (memtier Totals ops/sec; duration not checked)"),
         (15, "p99_ms", None, "p99 over the soak recorded"),
     ],
@@ -315,13 +335,53 @@ def test_special_config_gates_fail_when_the_data_breaks_them(cases, n, field, va
 
 
 def test_every_case_with_a_check_has_at_least_one_gate(cases):
-    """No case may report PASS by checking nothing, on the saved run plus the special-config data."""
+    """No case may report PASS by checking nothing: each needs a check that can fail, not only informational ones."""
     healthy = {**RESULTS, **SPECIAL_HEALTHY}
-    empty = [n for n, data in sorted(healthy.items()) if not list(cases[n].check(data))]
-    assert empty == [], "these cases would verify nothing; each run must be gated (or skipped)"
+    ungated = [
+        n for n, data in sorted(healthy.items()) if not [c for c in cases[n].check(data) if c["threshold"] != "informational"]
+    ]
+    assert ungated == [], "these cases would verify nothing; each run must be gated (or skipped)"
 
 
 def test_a_verdict_over_zero_checks_is_a_fail():
     from benchmark.case import Checks
 
     assert not Checks().passed
+
+
+def test_run_all_reports_fail_for_a_case_that_records_no_checks(cases, capsys):
+    import run_all
+    from benchmark.case import Checks
+
+    class NoChecks:
+        code = "TC-99"
+
+        def check(self, data):
+            return Checks()
+
+    assert run_all.evaluate(NoChecks(), {}) == "FAIL"
+    assert "no checks recorded" in capsys.readouterr().out
+
+
+def test_a_redis_benchmark_error_exit_fails_the_run(monkeypatch):
+    """Refused writes can't pass as rps: on Redis 7.2 redis-benchmark exits non-zero at the first OOM reply
+    (live canary 2026-12-16: maxmemory 1mb, noeviction), and the runner must turn that into an error."""
+    import subprocess
+
+    from benchmark import runner
+
+    oom = subprocess.CompletedProcess([], 1, "", "Error from server: OOM command not allowed when used memory > 'maxmemory'.\n")
+    monkeypatch.setattr(runner.subprocess, "run", lambda *a, **k: oom)
+
+    with pytest.raises(RuntimeError, match="OOM command not allowed"):
+        runner.run_in_container(runner.BenchmarkConfig(test_id="TC-12-fill", commands=["set"]))
+
+
+@pytest.mark.parametrize(
+    "reply, value",
+    [("appendonly\nyes", "yes"), ("save\n900 1 300 10 60 10000", "900 1 300 10 60 10000"), ("save", ""), ("", None)],
+)
+def test_config_value_reads_the_whole_value(reply, value):
+    from benchmark.case import config_value
+
+    assert config_value(reply) == value

@@ -262,3 +262,11 @@ def find_cmd(rows: Any, command: str) -> dict | None:
     if not isinstance(rows, list):
         return None
     return next((r for r in rows if isinstance(r, dict) and r.get("command") == command), None)
+
+
+def config_value(reply: Any) -> str | None:
+    """Value from a redis-cli `CONFIG GET name` reply ("name\\nvalue"): "" for an empty value, None if not read."""
+    lines = str(reply or "").splitlines()
+    if not lines:
+        return None
+    return lines[1].strip() if len(lines) >= 2 else ""
