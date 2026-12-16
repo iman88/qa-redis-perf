@@ -14,6 +14,9 @@ DEFAULT = False
 PARAMS = {
     "traffic": {"commands": ["set", "get"], "requests": 500_000, "clients": 50, "keyspace": 100_000},
     "bgsave_after_sec": 2,
+    "bgsave_retries": 20,  # an automatic save (save 60 10000) may be running; wait for it, then ask again
+    "finish_wait_sec": 60,
+    "poll_sec": 0.5,
 }
 THRESHOLDS = {}
 COMMAND = benchmark_command(PARAMS["traffic"], extra="(background) + redis-cli BGSAVE")
@@ -39,12 +42,16 @@ def run() -> dict:
     time.sleep(PARAMS["bgsave_after_sec"])
     print("    Triggering BGSAVE during traffic...")
     bgsave = redis_cli("BGSAVE")
+    for _ in range(PARAMS["bgsave_retries"]):
+        if "already in progress" not in bgsave:
+            break
+        time.sleep(PARAMS["poll_sec"])
+        bgsave = redis_cli("BGSAVE")
     rows = traffic.join()
     after = redis_cli("INFO", "persistence")
-    for _ in range(60):  # let the snapshot finish, so its status is the one we read
-        if info_value(after, "rdb_bgsave_in_progress") != "1":
-            break
-        time.sleep(0.5)
+    deadline = time.monotonic() + PARAMS["finish_wait_sec"]
+    while info_value(after, "rdb_bgsave_in_progress") == "1" and time.monotonic() < deadline:
+        time.sleep(PARAMS["poll_sec"])  # let the snapshot finish, so its status is the one we read
         after = redis_cli("INFO", "persistence")
     return {
         "note": "Restart Redis with docker/redis-rdb.conf. For live spike: run "
@@ -67,7 +74,13 @@ def check(data) -> Checks:
         response or "none",
         "Background saving started",
     )
+    rows = data.get("traffic_results")
+    seconds = sum(r.get("duration_sec") or 0 for r in rows if isinstance(r, dict)) if isinstance(rows, list) else 0
+    after = PARAMS["bgsave_after_sec"]
+    c.add("Traffic still running when BGSAVE was sent", seconds > after, f"{seconds:.1f} s", f"> {after} s")
     info = data.get("persistence_info") if isinstance(data.get("persistence_info"), str) else ""
+    progress = info_value(info, "rdb_bgsave_in_progress")
+    c.add("Snapshot finished before the status was read", progress == "0", str(progress), "0")
     status = info_value(info, "rdb_last_bgsave_status")
     c.add("Snapshot finished ok", status == "ok", str(status), "ok")
     before = data.get("persistence_before") if isinstance(data.get("persistence_before"), str) else ""

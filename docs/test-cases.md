@@ -208,7 +208,7 @@ Measures the latency spike caused by BGSAVE (fork + snapshot) during active traf
 
 **Command:** `redis-benchmark -t set,get -n 500,000 -c 50 -r 100,000 (background) + redis-cli BGSAVE`
 
-**Parameters:** traffic=(commands: set,get, requests: 500,000, clients: 50, keyspace: 100,000) | bgsave_after_sec=2
+**Parameters:** traffic=(commands: set,get, requests: 500,000, clients: 50, keyspace: 100,000) | bgsave_after_sec=2 | bgsave_retries=20 | finish_wait_sec=60 | poll_sec=0.5
 
 **Thresholds:** no fixed limits: the checks look for data and compare values within the run
 

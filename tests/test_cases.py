@@ -270,11 +270,37 @@ def test_special_config_case_passes_on_a_healthy_run(cases, n):
             "rdb_last_save_time:1765870000\r\nrdb_last_bgsave_status:ok\r\n",
             "A new snapshot was saved (rdb_last_save_time moved)",
         ),
+        (12, "info_before", "evicted_keys:400000\r\n", "Keys were evicted (evicted_keys rose)"),  # counter fell (reset)
+        (12, "info_before", "evicted_keys:327759\r\n", "Keys were evicted (evicted_keys rose)"),  # unchanged, nonzero
+        (
+            13,
+            "traffic_results",
+            [{"command": "SET", "rps": 0.0, "duration_sec": 1.0}, {"command": "GET", "rps": 9.0, "duration_sec": 0.5}],
+            "SET rps during BGSAVE",
+        ),
+        (
+            13,
+            "traffic_results",
+            [{"command": "SET", "rps": 9.0, "duration_sec": 0.9}, {"command": "GET", "rps": 9.0, "duration_sec": 0.9}],
+            "Traffic still running when BGSAVE was sent",
+        ),
+        (
+            13,
+            "persistence_info",
+            "rdb_bgsave_in_progress:1\r\nrdb_last_save_time:1797404379\r\nrdb_last_bgsave_status:ok\r\n",
+            "Snapshot finished before the status was read",
+        ),
+        (
+            13,
+            "persistence_info",
+            "rdb_bgsave_in_progress:0\r\nrdb_last_save_time:1797404335\r\nrdb_last_bgsave_status:ok\r\n",
+            "A new snapshot was saved (rdb_last_save_time moved)",
+        ),  # unchanged
         (13, "traffic_results", [], "GET rps during BGSAVE"),
         (14, "current_appendonly", "appendonly\nno", "AOF is on (appendonly yes)"),  # base config
         (14, "current_appendfsync", "appendfsync\nno", "appendfsync is one of the compared modes"),
         (14, "results", [], "SET rps (everysec)"),
-        (15, "ops_per_sec", 0.0, "Traffic ran for the whole soak (memtier Totals ops/sec)"),
+        (15, "ops_per_sec", 0.0, "Traffic ran (memtier Totals ops/sec; duration not checked)"),
         (15, "p99_ms", None, "p99 over the soak recorded"),
     ],
 )
