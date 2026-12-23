@@ -1,5 +1,8 @@
 # Redis Performance Test Suite
 
+> **Finished, no longer updated (December 2026).** This was a proof of concept, built with AI for a possible interview.
+> It works as it is, but the versions are frozen: no updates, fixes or new test cases are planned.
+
 Python framework for Redis performance testing using `redis-benchmark`, `memtier_benchmark`, and Locust.
 Test cases covering latency, throughput, scalability, bottleneck analysis, pub/sub, streams, and production readiness.
 Orchestrated by `run_all.py` with assertion-driven PASS/FAIL verdicts and a self-contained HTML report.
@@ -349,16 +352,6 @@ docker run -d --name redis-perf -p 6379:6379 \
 
 ---
 
-## Planned Test Cases (TODO)
-
-The following TCs are identified as valuable additions but not yet implemented.
-See "How a test case is built" above, or use `/run-tc add` in Claude Code.
-
-| ID | Name | Category | What it measures | Why useful |
-|----|------|----------|-----------------|------------|
-| TC-30 | MULTI/EXEC Transaction Overhead | Production Readiness | Compare atomic `MULTI/EXEC` block vs equivalent pipelined commands. Measures the latency cost of Redis transactions. | Many apps use transactions for atomicity — knowing the overhead helps decide whether to use them or accept the race condition. |
-| TC-31 | Memory Fragmentation Under Churn | Memory & Persistence | Write 500k keys with short TTLs, let them expire, measure `mem_fragmentation_ratio` before and after. | High-churn caches accumulate allocator fragmentation over time. Shows whether a `MEMORY PURGE` or restart is needed after heavy expiry workloads. |
-
 ## License
 
 Created by **Ionut Man** ([github.com/iman88](https://github.com/iman88)) to show his work in performance
@@ -370,18 +363,9 @@ which credits the author:
 
 > Based on qa-redis-perf by Ionut Man (https://github.com/iman88)
 
-## 🔄 Maintenance & planned updates
+## Maintenance
 
-> Versions in this repo are pinned or locked, so nothing changes by itself, but pinned versions age. The table
-> says when each component needs a look. Checked on 2026-11-13. To run the maintenance, ask Claude to "run maintenance"
-> (the `maintain` skill).
+None: this repo is finished (see the top). Versions are pinned and were last checked on 2026-11-13, so check them for
+known vulnerabilities before you reuse anything.
 
-| Component | Current version | End of life / event | Action needed | Urgency |
-|---|---|---|---|---|
-| Monitoring images | redis_exporter v1.97.0, prometheus v3.16.0, grafana 13.3.1, each pinned by digest in `docker/docker-compose.yml` | — | Move up together, check the Grafana provisioning still loads | Next quarterly update |
-| memtier_benchmark | 2.6.1, pinned by digest in `benchmark/runner.py` | — | Before/after on 2026-11-13 vs the old `:latest`: TC-09 +25% req/s (p99 3.84 → 2.99 ms), TC-10 +26% (p99 4.26 → 3.02 ms). Always benchmark a new version before and after with `--save-as` and compare the two reports | Next quarterly update |
-| Redis server | `redis:7.2-alpine` | 7.2 supported until Dec 2029 (latest 7.2.17) | Pin the digest. Redis 8.x is current (8.10): benchmark it as a new, labelled baseline (`--save-as`), never as a silent swap | Plan |
-| Python | 3.11+ (local 3.15.2) | 3.11 until Oct 2027, 3.12 until Oct 2028 | Require 3.12+ in README and CLAUDE.md | Before Oct 2027 |
-| Python packages | redis-py 8.1.0, Locust 2.47.0, psutil 7.2.2 (Locust CPU gate), matplotlib 3.11.2, rich 15.0.0, python-dotenv 1.2.4; dev: pytest 9.2.0, ruff 0.17.6 | — | Bumped on 2026-11-13 so they install on Python 3.15; pandas removed 2026-11-30 (never imported); CI runs the unit tests on 3.11 and 3.13 | Next quarterly update |
-| GitHub Actions | actions/checkout v7.0.1, actions/setup-python v7.1.0, pinned by commit SHA in `.github/workflows/ci.yml` | — | Move to new releases by SHA | Next quarterly update |
-| Known flaky checks | TC-17 (p99 CV < 15%) | — | On a laptop TC-17 fails most runs (CV 15.8-29.1%): load generator and Redis share the CPU. Give it a quiet machine or a looser limit. TC-21 was listed here too, but it was a test bug, not noise: its "light GET" read the 100 KB value TC-20 leaves in `key:__rand_int__`. Fixed 2026-11-30 (TC-21 resets the key first); it then passed 3 of 3 runs | Plan |
+Known flaky check: TC-17 (p99 CV < 15%) fails most runs on a laptop, because the load generator and Redis share the CPU.
