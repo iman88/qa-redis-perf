@@ -1,9 +1,9 @@
 # Redis Performance Test Suite — Claude Instructions
 
 > **Claude skills** — `/run-tc` (`.claude/commands/run-tc.md`): run TCs, list them, rebuild the report, guide to
-> adding a TC.
+> adding a TC. `maintain` (`.claude/skills/maintain/`): periodic dependency and image updates.
 >
-> **Finished, no longer updated (December 2026):** no new test cases, updates or refactors unless the owner asks.
+> **Proof of concept:** maintained and used to try out ideas; no new test cases or refactors unless the owner asks.
 
 ## Stack
 Python 3.11+ · redis-py · Locust · redis-benchmark (via Docker exec) · memtier_benchmark (via Docker image) ·
