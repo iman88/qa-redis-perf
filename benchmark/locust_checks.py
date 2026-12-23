@@ -5,11 +5,31 @@ from __future__ import annotations
 from benchmark.case import Checks, KeyValues, Link, Table
 
 
-def check_locust(data: dict, thresholds: dict) -> Checks:
-    """Hard gates: the client was not saturated, every operation ran, nothing failed, p99 per operation within limit."""
+def check_locust(data: dict, thresholds: dict, expected_operations: list[str]) -> Checks:
+    """Hard gates: Locust ran to the end, every operation of the case ran, the client was not saturated, nothing
+    failed, p99 per operation within limit."""
     c = Checks()
     if not isinstance(data, dict) or "operations" not in data:
         return c
+    exit_code = data.get("exit_code")
+    c.add("Locust finished cleanly (exit code 0)", exit_code == 0, f"{exit_code}", "0")
+    # A Locust stopped early (SIGTERM) still writes its stats and exits with 0.
+    planned, duration = data.get("run_time_s"), data.get("duration_s")
+    c.add(
+        "Locust ran for its whole run time",
+        bool(planned and duration) and duration >= planned,
+        f"{duration} s" if duration else "not measured",
+        f">= {planned} s",
+    )
+    # Only the operations in the CSV get per-operation gates below, so one that never ran would leave no trace.
+    seen = {op["name"] for op in data["operations"]}
+    missing = [name for name in expected_operations if name not in seen]
+    c.add(
+        "Every operation of the case ran",
+        not missing,
+        f"missing: {', '.join(missing)}" if missing else f"all {len(expected_operations)}",
+        ", ".join(expected_operations),
+    )
     cpu_limit, p99_limit = thresholds["client_cpu_max_pct"], thresholds["p99_max_ms"]
     max_failures = thresholds["max_failure_pct"]
 
@@ -34,7 +54,18 @@ def check_locust(data: dict, thresholds: dict) -> Checks:
             f"<= {max_failures:g}%",
         )
         c.add(f"{name}: p99 < {p99_limit:g} ms", op["p99_ms"] < p99_limit, f"{op['p99_ms']:g} ms", f"< {p99_limit:g} ms")
+    c.add("Keyspace hit ratio over the run (INFO stats, whole server)", True, hit_ratio_text(data), "informational")
     return c
+
+
+def hit_ratio_text(data: dict) -> str:
+    """keyspace_hits / (hits + misses) over the run, from the INFO stats delta run() recorded."""
+    hits, misses = data.get("keyspace_hits"), data.get("keyspace_misses")
+    if hits is None or misses is None:
+        return "not measured"
+    if hits + misses == 0:
+        return "no reads"
+    return f"{hits / (hits + misses):.1%} ({hits:,} hits, {misses:,} misses)"
 
 
 def locust_blocks(data: dict) -> list:
@@ -48,6 +79,11 @@ def locust_blocks(data: dict) -> list:
                     "Locust CPU (median / avg / max, % of one core)",
                     f"{data.get('client_cpu_median_pct')} / {data.get('client_cpu_avg_pct')} / {data.get('client_cpu_max_pct')}",
                 ),
+                (
+                    "Seed / session keys seeded / keys reset",
+                    f"{data.get('seed')} / {data.get('sessions_seeded')} / {data.get('keys_reset')}",
+                ),
+                ("Keyspace hit ratio (whole server)", hit_ratio_text(data)),
             ]
         ),
         Table(

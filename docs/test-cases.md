@@ -172,13 +172,13 @@ Heavy concurrent access concentrated on just 2 keys. Simulates a hot-key anti-pa
 
 **Type:** Scenario · **Default run:** yes · **File:** `benchmark/cases/tc11_workflow.py`
 
-Full application flow per virtual user: read session → check rate limit → write cache → publish event, timed per step from the client, the way an application sees Redis. Runs Locust headless and keeps Locust's own HTML report next to this one. The Locust process CPU is sampled during the run: once one Python process is saturated, extra users only queue inside the client and the latencies stop meaning anything.
+Full application flow per virtual user: read session → check rate limit → write cache → publish event, timed per step from the client, the way an application sees Redis. Runs Locust headless and keeps Locust's own HTML report next to this one. Before the run its own namespace (bench:tc11:) is removed and the session strings seeded, so no earlier TC changes the result; a session read that finds nothing is a failed request, and the namespace is removed again after the run. Users draw keys from a fixed seed, and the keyspace hit ratio over the run is reported. The Locust process CPU is sampled during the run: once one Python process is saturated, extra users only queue inside the client and the latencies stop meaning anything.
 
 **Expected:** No failed requests, every step's p99 under the limit, and the load generator below saturation. Locust stores response times in whole milliseconds, so its percentiles are integers.
 
-**Command:** `locust -f load_tests/locustfile.py WorkflowUser --headless -u 20 -r 10 --run-time 60s --csv ... --html ...`
+**Command:** `locust -f load_tests/locustfile.py WorkflowUser --headless -u 20 -r 10 --run-time 60s --seed 42 --key-namespace bench:tc11: --session-prefix bench:tc11:session: --session-keys 10000 --sessions-seeded --csv ... --html ...`
 
-**Parameters:** user_class=WorkflowUser | users=20 | spawn_rate=10 | run_time=60s
+**Parameters:** user_class=WorkflowUser | users=20 | spawn_rate=10 | run_time=60s | seed=42 | namespace=bench:tc11: | sessions=(prefix: bench:tc11:session:, keys: 10,000, value_bytes: 256) | operations=1_read_session,2_rate_incr,2_rate_expire,3_cache_write,4_event_publish
 
 **Thresholds:** client_cpu_max_pct=90 | max_failure_pct=0 | p99_max_ms=25
 
@@ -382,13 +382,13 @@ Configurable pass/fail gate: runs a standard 50-client SET/GET workload and chec
 
 **Type:** Production Readiness / Scenario · **Default run:** yes · **File:** `benchmark/cases/tc24_production_workload.py`
 
-Mixed data-structure load across virtual users: string cache reads and writes, session hashes, a leaderboard sorted set and rate-limit counters (mix in PARAMS), timed per operation from the client. Runs Locust headless, keeps Locust's own HTML report, and samples the Locust process CPU so a saturated load generator is reported as a failed calibration instead of as slow Redis.
+Mixed data-structure load across virtual users: string cache reads and writes, session hashes, a leaderboard sorted set and rate-limit counters (mix in PARAMS), timed per operation from the client. Before the run its own namespace (bench:tc24:) is removed and the session hashes seeded, so no earlier TC changes the result; a session read that finds nothing is a failed request, and the namespace is removed again after the run. Users draw keys from a fixed seed, and the keyspace hit ratio over the run is reported (the cache starts empty and is only partly filled by the writes, so most cache reads miss). Runs Locust headless, keeps Locust's own HTML report, and samples the Locust process CPU so a saturated load generator is reported as a failed calibration instead of as slow Redis.
 
 **Expected:** No failed requests, every operation's p99 under the limit, and the load generator below saturation. The slowest operation type is the one to optimise first.
 
-**Command:** `locust -f load_tests/locustfile.py ProductionWorkloadUser --headless -u 20 -r 10 --run-time 120s --csv ... --html ...`
+**Command:** `locust -f load_tests/locustfile.py ProductionWorkloadUser --headless -u 20 -r 10 --run-time 120s --seed 42 --key-namespace bench:tc24: --session-prefix bench:tc24:session: --session-keys 10000 --sessions-seeded --session-field data --csv ... --html ...`
 
-**Parameters:** user_class=ProductionWorkloadUser | users=20 | spawn_rate=10 | run_time=120s | mix_pct=(GET cache: 70, SET cache: 15, HGET session: 8, ZADD leaderboard: 5, INCR rate limit: 2)
+**Parameters:** user_class=ProductionWorkloadUser | users=20 | spawn_rate=10 | run_time=120s | mix_pct=(GET cache: 70, SET cache: 15, HGET session: 8, ZADD leaderboard: 5, INCR rate limit: 2) | seed=42 | namespace=bench:tc24: | sessions=(prefix: bench:tc24:session:, keys: 10,000, value_bytes: 256, field: data) | operations=GET_cache,SET_cache,HGET_session,ZADD_leaderboard,INCR_ratelimit
 
 **Thresholds:** client_cpu_max_pct=90 | max_failure_pct=0 | p99_max_ms=25
 

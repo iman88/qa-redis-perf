@@ -185,14 +185,36 @@ def _locust_data() -> dict:
         "client_cpu_max_pct": 70.0,
         "html_report": "TC-11_locust.html",
         "exit_code": 0,
+        "run_time_s": 30,
+        "duration_s": 33.4,
     }
+
+
+def _locust_data_for(case) -> dict:
+    """The recorded TC-11 run, with its rows renamed to the case's own operations (TC-24 has five, like TC-11)."""
+    data = _locust_data()
+    names = case.params["operations"]
+    assert len(names) == len(data["operations"])
+    data["operations"] = [{**row, "name": name} for row, name in zip(data["operations"], names, strict=True)]
+    return data
 
 
 @pytest.mark.parametrize("n", [11, 24])
 def test_locust_cases_pass_on_a_healthy_run(cases, n):
-    checks = cases[n].check(_locust_data())
+    checks = cases[n].check(_locust_data_for(cases[n]))
 
     assert checks.passed, [c for c in checks if not c["passed"]]
+
+
+@pytest.mark.parametrize("n", [11, 24])
+def test_a_locust_case_fails_when_one_of_its_operations_never_ran(cases, n):
+    data = _locust_data_for(cases[n])
+    gone = data["operations"].pop(2)["name"]
+
+    failing = [c for c in cases[n].check(data) if not c["passed"]]
+
+    assert [c["label"] for c in failing] == ["Every operation of the case ran"]
+    assert gone in failing[0]["actual"]
 
 
 LOCUST_BREAKAGES = {
@@ -202,6 +224,12 @@ LOCUST_BREAKAGES = {
     "a failed request": (lambda d: d["operations"][0].update(failures=1), "1_read_session: failed requests"),
     "slow step": (lambda d: d["operations"][2].update(p99_ms=40.0), "2_rate_incr: p99 < 25 ms"),
     "step never ran": (lambda d: d["operations"][3].update(requests=0), "3_cache_write: requests sent"),
+    "step missing from the stats": (lambda d: d["operations"].pop(0), "Every operation of the case ran"),
+    "no operations at all": (lambda d: d.update(operations=[]), "Every operation of the case ran"),
+    "Locust exited with an error": (lambda d: d.update(exit_code=1), "Locust finished cleanly"),
+    "Locust stopped early": (lambda d: d.update(duration_s=15.0), "Locust ran for its whole run time"),
+    "run length not measured": (lambda d: d.pop("duration_s"), "Locust ran for its whole run time"),
+    "Locust exit code unknown": (lambda d: d.update(exit_code=None), "Locust finished cleanly"),
 }
 
 

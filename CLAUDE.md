@@ -1,7 +1,9 @@
 # Redis Performance Test Suite — Claude Instructions
 
 > **Claude skills** — `/run-tc` (`.claude/commands/run-tc.md`): run TCs, list them, rebuild the report, guide to
-> adding a TC. `maintain` (`.claude/skills/maintain/`): periodic dependency and image updates.
+> adding a TC.
+>
+> **Finished, no longer updated (December 2026):** no new test cases, updates or refactors unless the owner asks.
 
 ## Stack
 Python 3.11+ · redis-py · Locust · redis-benchmark (via Docker exec) · memtier_benchmark (via Docker image) ·
@@ -37,8 +39,13 @@ ruff check . && ruff format --check .
 Every run writes into its own folder `results/<timestamp|label>/` (never cleared): per-TC JSON, `_exec.json`
 (commands + raw output), `TC-NN_prom.json`, charts, `summary.csv`, `run.json` (statuses) and `report.html`.
 Exit code 1 if any TC fails. TC-11 and TC-24 run Locust headless (`benchmark/locust_run.py`) and keep Locust's
-HTML report as `TC-NN_locust.html`; their first gate is the Locust process CPU (< 90% of one core), because a
-saturated client turns every latency into client queueing. On a laptop that limit is reached at ~20-50 users.
+HTML report as `TC-NN_locust.html`. Every key they use lives under the case's own namespace (`bench:tc11:`,
+`bench:tc24:`); before Locust starts, only that namespace is removed and the session keys are seeded (strings for
+TC-11, hashes for TC-24), and it is removed again after the run. `reset_keys()` accepts only `bench:<case>:*`, because
+the Redis may hold other data. Gates: Locust exits with 0 after its whole run time, every operation in PARAMS ran, a
+session read that finds nothing is a failed request, and the Locust process CPU stays under the limit,
+because a saturated client turns every latency into client queueing (on a laptop, at ~20-50 users). A Locust still
+running 60 s after its run time is killed and the case fails.
 
 ## Where things live
 
@@ -46,7 +53,7 @@ saturated client turns every latency into client queueing. On a laptop that limi
 |------|---------|
 | `benchmark/cases/tcNN_<name>.py` | **One file per TC**: ID, NAME, TYPE, CATEGORY, DEFAULT, PARAMS, THRESHOLDS, COMMAND, DESCRIPTION, EXPECTED, STAKEHOLDER, `run()`, `check(data)`; optional `results_table`, `key_metric`, `chart` |
 | `benchmark/case.py` | The module contract, `load_cases()`, `Checks`, report blocks (`Table`, `KeyValues`, `Note`), command builders |
-| `benchmark/steps.py` | Shared workload steps: `bench()`, `BackgroundBench`, `seed_strings()`, `info_value()` |
+| `benchmark/steps.py` | Shared workload steps: `bench()`, `BackgroundBench`, `seed_strings()`, `seed_sessions()`, `reset_keys()`, `info_value()` |
 | `benchmark/results.py` | Run folders: `new_run`, `save_result`, `load_result`, `run.json` |
 | `benchmark/runner.py` / `parser.py` / `prometheus.py` | Tool execution + log, output parsers, Prometheus snapshots |
 | `analysis/report.py` + `analysis/templates/` | HTML report rendering only |

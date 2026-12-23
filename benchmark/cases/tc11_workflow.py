@@ -2,7 +2,7 @@
 
 from benchmark.case import Checks
 from benchmark.locust_checks import check_locust, locust_blocks, locust_key_metric
-from benchmark.locust_run import run_locust
+from benchmark.locust_run import locust_command, run_locust_case
 from benchmark.results import current_run
 
 ID = 11
@@ -13,18 +13,30 @@ DEFAULT = True
 
 # 20 users keeps one Locust process below CPU saturation on a laptop (2026-11-30: throughput grew in step with
 # users up to 20 and stalled at ~1,800 req/s from 50). On a bigger load machine raise users until the CPU gate trips.
-PARAMS = {"user_class": "WorkflowUser", "users": 20, "spawn_rate": 10, "run_time": "60s"}
+# Every key this case touches lives under its own namespace, and only that namespace is removed before seeding: the
+# Redis may hold other data, and TC-24 keeps hashes where this case keeps strings (one key, two types: WRONGTYPE).
+# operations: the steps the run must show; one missing fails the case (a run that never read a session isn't TC-11).
+PARAMS = {
+    "user_class": "WorkflowUser",
+    "users": 20,
+    "spawn_rate": 10,
+    "run_time": "60s",
+    "seed": 42,
+    "namespace": "bench:tc11:",
+    "sessions": {"prefix": "bench:tc11:session:", "keys": 10_000, "value_bytes": 256},
+    "operations": ["1_read_session", "2_rate_incr", "2_rate_expire", "3_cache_write", "4_event_publish"],
+}
 # p99 limit: client-side, includes the Python client; laptop baseline 2026-11-30 was 13 ms at 20 users.
 THRESHOLDS = {"client_cpu_max_pct": 90, "max_failure_pct": 0, "p99_max_ms": 25}
-COMMAND = (
-    f"locust -f load_tests/locustfile.py {PARAMS['user_class']} --headless "
-    f"-u {PARAMS['users']} -r {PARAMS['spawn_rate']} --run-time {PARAMS['run_time']} --csv ... --html ..."
-)
+COMMAND = locust_command(PARAMS)
 
 DESCRIPTION = (
     "Full application flow per virtual user: read session → check rate limit → write cache → publish event, "
     "timed per step from the client, the way an application sees Redis. Runs Locust headless and keeps "
-    "Locust's own HTML report next to this one. The Locust process CPU is sampled during the run: once one "
+    "Locust's own HTML report next to this one. Before the run its own namespace (bench:tc11:) is removed and the session "
+    "strings seeded, so no earlier TC changes the result; a session read that finds nothing is a failed request, and the "
+    "namespace is removed again after the run. Users draw keys from a fixed "
+    "seed, and the keyspace hit ratio over the run is reported. The Locust process CPU is sampled during the run: once one "
     "Python process is saturated, extra users only queue inside the client and the latencies stop meaning anything."
 )
 EXPECTED = (
@@ -39,21 +51,11 @@ STAKEHOLDER = (
 
 
 def run() -> dict:
-    p = PARAMS
-    out = run_locust("TC-11", p["user_class"], p["users"], p["spawn_rate"], p["run_time"], current_run() / "TC-11_locust")
-    rows = out.pop("rows")
-    return {
-        "user_class": p["user_class"],
-        "users": p["users"],
-        "run_time": p["run_time"],
-        "operations": [r for r in rows if r["name"] != "Aggregated"],
-        "aggregated": next((r for r in rows if r["name"] == "Aggregated"), {}),
-        **out,
-    }
+    return run_locust_case("TC-11", PARAMS, current_run() / "TC-11_locust")
 
 
 def check(data) -> Checks:
-    return check_locust(data, THRESHOLDS)
+    return check_locust(data, THRESHOLDS, PARAMS["operations"])
 
 
 def results_table(data) -> list:
