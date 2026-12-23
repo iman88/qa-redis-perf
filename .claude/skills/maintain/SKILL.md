@@ -16,7 +16,8 @@ The README section "🔄 Maintenance & planned updates" is the checklist. Work t
      A finding is its own ⚠️ row.
 2. **Apply one update at a time**, each as its own change:
    - change the pin, `pip install -r requirements.txt`, then `docker compose -f docker/docker-compose.yml up -d`
-     and `python run_all.py`. TC-21 cpu_overhead can fail under host load; rerun that TC alone to confirm.
+     and `python run_all.py`. TC-17 fails most runs on a laptop (README, "Known
+     flaky checks"); any other failure is real until explained.
 3. **Benchmarks must stay comparable.** Before changing anything that affects the numbers (Redis version,
    memtier, client library), run `python run_all.py --save-as before-<change>`, apply the change, run
    `--save-as after-<change>`, and read the two reports side by side (`results/<label>/report.html`). Each run has

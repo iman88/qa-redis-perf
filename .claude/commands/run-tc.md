@@ -67,5 +67,5 @@ After the run, parse the console output and summarise:
 - For each FAIL: list the assertion violations with actual vs threshold
 - For each PASS: highlight the key metric (req/s, p99, verdict)
 - Flag any assertion failures that look environment-specific vs genuine regressions
-  (TC-17 and TC-21 are known to be flaky on a laptop)
+  (only TC-17 is known to be flaky on a laptop; see "Known flaky checks" in the README)
 - Tell the user where the HTML report is: `results/<run>/report.html`
